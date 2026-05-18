@@ -469,7 +469,7 @@ def build_render_context(
 
     # Customer exposure percent
     cust_pct = incident.customers_exposed / incident.total_customer_count
-    customer_exposure_pct = f"{cust_pct:.2%}"
+    customer_exposure_pct = f"{cust_pct:.1%}"
     customers_exposed_str = f"{incident.customers_exposed:,}"
 
     # Business interruption
