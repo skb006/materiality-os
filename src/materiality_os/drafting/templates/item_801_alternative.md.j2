@@ -1,0 +1,35 @@
+{% import "_macros.md.j2" as m with context -%}
+{{ m.banner() }}
+
+---
+
+# Form 8-K — Item 8.01  Other Events
+
+**Registrant:** {{ entity_name }} ({{ ticker }})
+**Reference date:** {{ incident_date_long }} {{ placeholder_tbc }}
+**Filing draft date:** {{ render_date_long }}
+**Engagement reference:** {{ incident_id }}
+
+---
+
+On {{ incident_date_long }}, {{ entity_name }} (the "Company") identified a cybersecurity incident affecting certain of the Company's systems. {{ incident_summary }}
+
+{{ verdict_phrase }}
+
+{% if verdict == "material" -%}
+Because counsel's analysis supports disclosure under Item 1.05 of Form 8-K, the Item 1.05 draft (issued separately) is the operative disclosure. This Item 8.01 alternative is preserved as a fact-pattern-variant reference and should not be filed in lieu of the Item 1.05 disclosure.
+{% else -%}
+The Company is voluntarily providing this disclosure under Item 8.01 of Form 8-K rather than Item 1.05. The Company will provide additional disclosure under Item 1.05 if and when warranted by the development of additional facts.
+{%- endif %}
+
+{% if investigation_ongoing -%}
+The Company's investigation into the matter remains ongoing. The Company will update this disclosure or, if warranted, provide a separate Item 1.05 disclosure as additional facts develop.
+
+{% endif -%}
+The Company has taken steps to investigate and respond to the matter, including {{ placeholder_unknown }}.
+
+---
+
+## Cautionary Note Regarding Forward-Looking Statements
+
+This Current Report on Form 8-K contains forward-looking statements within the meaning of the Private Securities Litigation Reform Act of 1995. These statements are based on management's current expectations and are subject to known and unknown risks, uncertainties and other factors that could cause actual results to differ materially. The Company undertakes no obligation to update any forward-looking statement, whether as a result of new information, future events or otherwise, except as required by applicable law.

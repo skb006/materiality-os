@@ -1,0 +1,33 @@
+{% import "_macros.md.j2" as m with context -%}
+{{ m.banner() }}
+
+---
+
+# Form 8-K — Item 1.05  Material Cybersecurity Incidents
+
+**Registrant:** {{ entity_name }} ({{ ticker }})
+**Incident date:** {{ incident_date_long }} {{ placeholder_tbc }}
+**Filing draft date:** {{ render_date_long }}
+**Engagement reference:** {{ incident_id }}
+
+---
+
+On {{ incident_date_long }}, {{ entity_name }} (the "Company") identified a cybersecurity incident affecting certain of the Company's systems. {{ incident_summary }} As of the date of this report, approximately {{ customers_exposed_str }} {{ placeholder_tbc }} of the Company's {{ total_customer_count_str }} customers are known or reasonably believed to have been affected ({{ customer_exposure_pct }} of the Company's customer base).
+
+{{ verdict_phrase }} The Company's preliminary analysis, applying the materiality framework described in the accompanying internal memorandum, estimates an annualized expected loss exposure attributable to the Incident of {{ ale_rounded }} {{ placeholder_tbc }}, with a 99th-percentile annual loss estimate of {{ var99_rounded }} {{ placeholder_tbc }}. The Incident resulted in {{ business_interruption_str }} of business interruption {{ placeholder_tbc }}.
+
+{% if investigation_ongoing -%}
+The Company's investigation into the Incident remains ongoing. The analysis presented herein reflects the Company's current understanding of the Incident based on information available as of the date hereof. The Company expects to update this disclosure as additional material facts become available, including by amendment to this Current Report on Form 8-K as appropriate.
+
+{% endif -%}
+{% if regulator_engaged -%}
+The Company has engaged or expects to engage with applicable regulatory authorities in connection with the Incident, including {{ placeholder_unknown }}. The Company is cooperating with such authorities and will provide additional disclosure as required by applicable law.
+
+{% endif -%}
+The Company has taken and continues to take steps to investigate and remediate the Incident, including {{ placeholder_unknown }}. The Company has engaged or expects to engage external cybersecurity advisors {{ placeholder_unknown }} and is coordinating with law enforcement as appropriate.
+
+---
+
+## Cautionary Note Regarding Forward-Looking Statements
+
+This Current Report on Form 8-K contains forward-looking statements within the meaning of the Private Securities Litigation Reform Act of 1995, including statements regarding the Company's response to the cybersecurity incident described above, the anticipated remediation timeline, and the potential impact of the incident on the Company's operations and financial results. These statements are based on management's current expectations and are subject to known and unknown risks, uncertainties and other factors that could cause actual results to differ materially from those expressed or implied. The Company undertakes no obligation to update any forward-looking statement, whether as a result of new information, future events or otherwise, except as required by applicable law.

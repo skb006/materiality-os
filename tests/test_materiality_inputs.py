@@ -1,6 +1,8 @@
 """Tests for the materiality scorer input Pydantic models."""
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 from pydantic import ValidationError
 
@@ -9,6 +11,7 @@ from materiality_os.materiality import (
     GerdingFactor,
     IncidentContext,
     MaterialityInputs,
+    MemoMetadata,
     QualitativeFactor,
     QualitativeFactors,
     UserRole,
@@ -107,6 +110,7 @@ def _valid_incident(**overrides) -> IncidentContext:
         customers_exposed=500,
         business_interruption_days=1.0,
         incident_summary="A sufficiently long incident summary for tests.",
+        incident_date=date(2026, 5, 18),
     )
     base.update(overrides)
     return IncidentContext(**base)
@@ -143,10 +147,58 @@ def test_incident_context_rejects_short_summary() -> None:
         _valid_incident(incident_summary="too short")
 
 
+def test_incident_context_requires_incident_date() -> None:
+    """incident_date has no default; omitting it must fail validation."""
+    base = dict(
+        entity_name="Acme Corp",
+        ticker="ACME",
+        annual_revenue_usd=1_000_000_000.0,
+        net_income_usd=100_000_000.0,
+        total_customer_count=10_000,
+        customers_exposed=500,
+        business_interruption_days=1.0,
+        incident_summary="A sufficiently long incident summary for tests.",
+    )
+    with pytest.raises(ValidationError, match="incident_date"):
+        IncidentContext(**base)
+
+
 def test_incident_context_is_frozen() -> None:
     ctx = _valid_incident()
     with pytest.raises(ValidationError):
         ctx.annual_revenue_usd = 2_000_000_000.0  # type: ignore[misc]
+
+
+# --- IncidentContext.incident_id (computed) -------------------------------
+def test_incident_id_derived_from_ticker_and_date() -> None:
+    ctx = _valid_incident()  # ticker=ACME, date=2026-05-18
+    assert ctx.incident_id == "ACM-2026-05-18"
+
+
+def test_incident_id_pads_single_char_ticker_with_xx() -> None:
+    """Single-letter tickers (e.g., F, T) right-pad with X to 3 chars."""
+    ctx = _valid_incident(ticker="F", incident_date=date(2026, 1, 15))
+    assert ctx.incident_id == "FXX-2026-01-15"
+
+
+def test_incident_id_pads_two_char_ticker_with_x() -> None:
+    """Two-letter tickers (e.g., CT, GE) right-pad with single X."""
+    ctx = _valid_incident(ticker="CT", incident_date=date(2026, 1, 15))
+    assert ctx.incident_id == "CTX-2026-01-15"
+
+
+def test_incident_id_uppercases_lowercase_ticker() -> None:
+    """Ticker case isn't preserved — the prefix is always uppercase."""
+    ctx = _valid_incident(ticker="nbrx", incident_date=date(2026, 3, 14))
+    assert ctx.incident_id == "NBR-2026-03-14"
+
+
+def test_incident_id_present_in_model_dump() -> None:
+    """computed_field must surface the id in serialization output so
+    downstream code (CLI, audit-trail) can read it from model_dump()."""
+    ctx = _valid_incident()
+    payload = ctx.model_dump()
+    assert payload["incident_id"] == "ACM-2026-05-18"
 
 
 # --- MaterialityInputs ----------------------------------------------------
@@ -183,3 +235,57 @@ def test_materiality_inputs_accepts_explicit_zero_regulatory() -> None:
         ),
     )
     assert mi.regulatory_exposure.most_likely == 0.0
+
+
+# --- MemoMetadata ---------------------------------------------------------
+_BOLD_TBC: str = "**[TO BE CONFIRMED]**"
+
+
+def test_memo_metadata_defaults_are_bold_tbc_placeholder() -> None:
+    """All three defaults are the bold-formatted [TO BE CONFIRMED] tag,
+    matching the locked rendering rule for placeholders."""
+    md = MemoMetadata()
+    assert md.to == _BOLD_TBC
+    assert md.from_ == _BOLD_TBC
+    assert md.re == _BOLD_TBC
+
+
+def test_memo_metadata_accepts_per_matter_overrides() -> None:
+    md = MemoMetadata(
+        to="GC, Acme Corp.",
+        from_="Outside Counsel",
+        re="Materiality Determination — XYZ Incident",
+    )
+    assert md.to == "GC, Acme Corp."
+    assert md.from_ == "Outside Counsel"
+    assert md.re == "Materiality Determination — XYZ Incident"
+
+
+def test_memo_metadata_is_frozen() -> None:
+    md = MemoMetadata()
+    with pytest.raises(ValidationError):
+        md.to = "something else"  # type: ignore[misc]
+
+
+def test_materiality_inputs_default_memo_is_all_placeholders() -> None:
+    mi = MaterialityInputs(
+        incident=_valid_incident(),
+        qualitative=QualitativeFactors(factors=_all_factors_low()),
+        regulatory_exposure=PERTEstimate(min=0.0, most_likely=0.0, max=0.0),
+    )
+    assert mi.memo.to == _BOLD_TBC
+    assert mi.memo.from_ == _BOLD_TBC
+    assert mi.memo.re == _BOLD_TBC
+
+
+def test_materiality_inputs_accepts_explicit_memo() -> None:
+    md = MemoMetadata(to="GC", from_="OC", re="RE line")
+    mi = MaterialityInputs(
+        incident=_valid_incident(),
+        qualitative=QualitativeFactors(factors=_all_factors_low()),
+        regulatory_exposure=PERTEstimate(min=0.0, most_likely=0.0, max=0.0),
+        memo=md,
+    )
+    assert mi.memo.to == "GC"
+    assert mi.memo.from_ == "OC"
+    assert mi.memo.re == "RE line"

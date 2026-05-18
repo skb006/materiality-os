@@ -15,10 +15,17 @@ later is additive rather than a refactor.
 """
 from __future__ import annotations
 
+from datetime import date
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    model_validator,
+)
 
 from materiality_os.fair import PERTEstimate
 
@@ -149,6 +156,12 @@ class IncidentContext(BaseModel):
         description="One-paragraph factual summary; surfaces verbatim in "
         "the determination memo.",
     )
+    incident_date: date = Field(
+        description="Date the incident was identified or occurred (whichever "
+        "the disclosure clock runs from). Used as the DATE slot in the memo, "
+        "as the cite date in the 8-K draft, and as the deterministic suffix "
+        "in `incident_id`.",
+    )
 
     @model_validator(mode="after")
     def _customers_exposed_le_total(self) -> "IncidentContext":
@@ -158,6 +171,53 @@ class IncidentContext(BaseModel):
                 f"total_customer_count ({self.total_customer_count})"
             )
         return self
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def incident_id(self) -> str:
+        """Deterministic engagement identifier of the form
+        ``<3-char-ticker-prefix>-<YYYY-MM-DD>``. The ticker prefix is
+        right-padded with ``X`` for tickers shorter than three characters
+        (e.g., ``F`` → ``FXX``, ``CT`` → ``CTX``), so single- and
+        two-letter symbols still resolve to a stable three-char prefix.
+
+        The id is human-readable, predictable from facts a partner already
+        knows, and stable across renders because both inputs are
+        immutable on a frozen IncidentContext."""
+        prefix = self.ticker.upper()[:3].ljust(3, "X")
+        return f"{prefix}-{self.incident_date.isoformat()}"
+
+
+class MemoMetadata(BaseModel):
+    """Header metadata for the counsel-facing memorandum (TO / FROM / RE).
+
+    Each field defaults to the bold-formatted [TO BE CONFIRMED] placeholder
+    so a matter-empty MaterialityInputs renders a memo that loudly flags
+    the missing header values for counsel to fill in. The bold formatting
+    is baked into the default value to match the locked decision that all
+    three placeholder tags render bold for visual scanning.
+
+    The trailing underscore on ``from_`` avoids the Python ``from`` keyword.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    to: str = Field(
+        default="**[TO BE CONFIRMED]**",
+        description="Memo recipient (typically the client's General "
+        "Counsel or disclosure committee). Free-form string; rendered "
+        "verbatim into the memo's TO slot.",
+    )
+    from_: str = Field(
+        default="**[TO BE CONFIRMED]**",
+        description="Memo author / engagement team. Trailing underscore "
+        "on the Python attribute because `from` is reserved.",
+    )
+    re: str = Field(
+        default="**[TO BE CONFIRMED]**",
+        description="Subject line. Free-form string; rendered verbatim "
+        "into the memo's RE slot.",
+    )
 
 
 class MaterialityInputs(BaseModel):
@@ -181,4 +241,11 @@ class MaterialityInputs(BaseModel):
         "variants without changing the scorer signature. v1.0 ignores "
         "non-LAW_FIRM values for the score itself but preserves the field "
         "for downstream drafting / audit-trail layers.",
+    )
+    memo: MemoMetadata = Field(
+        default_factory=MemoMetadata,
+        description="Header metadata for the counsel-facing memorandum "
+        "(TO / FROM / RE). Defaults to all bold-[TO BE CONFIRMED] "
+        "placeholders if omitted; populate per matter to render the memo "
+        "with real header text.",
     )

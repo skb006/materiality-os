@@ -1,0 +1,77 @@
+{% import "_macros.md.j2" as m with context -%}
+{{ m.banner() }}
+
+---
+
+# MEMORANDUM
+
+**TO:**     {{ memo_to }}
+**FROM:**   {{ memo_from }}
+**RE:**     {{ memo_re }}
+**DATE:**   {{ render_date_long }}
+**MATTER:** {{ incident_id }}
+
+---
+
+## I. Executive Summary
+
+{{ verdict_phrase }}
+
+The composite materiality score under `{{ rubric_name }}` is **{{ composite_str }}** (material ≥ {{ threshold_material_str }}; not material ≤ {{ threshold_not_material_str }}). The 90% Monte Carlo confidence interval on the composite is [{{ composite_p5_str }}, {{ composite_p95_str }}]. Monte Carlo verdict probabilities — P(material) = **{{ p_material_pct }}**, P(not material) = {{ p_not_material_pct }}, P(indeterminate) = {{ p_indeterminate_pct }}. Aggregate qualitative input confidence: **{{ qual_subscore_confidence }}**.
+
+## II. Incident Summary
+
+{{ incident_summary }}
+
+Key facts as supplied:
+
+- **Issuer:** {{ entity_name }} ({{ ticker }}). Annual revenue {{ annual_revenue_rounded }} ({{ annual_revenue_exact }}); net income {{ net_income_rounded }} ({{ net_income_exact }}).
+- **Incident date:** {{ incident_date_long }}.
+- **Customer exposure:** {{ customers_exposed_str }} of {{ total_customer_count_str }} customers ({{ customer_exposure_pct }}).
+- **Business interruption:** {{ business_interruption_str }}.
+
+## III. FAIR Monte Carlo Loss Analysis
+
+{{ m.fair_summary_paragraph() }}
+
+## IV. Materiality Factors
+
+The composite reflects a {{ rubric_w_q_str }} / {{ rubric_w_l_str }} blend of the quantitative subscore ({{ quant_subscore_str }}) and the qualitative subscore ({{ qual_subscore_str }}). Sub-weights are per `{{ rubric_name }}`; see the rubric file for the legal/quantitative rationale anchoring each weight.
+
+{{ m.per_factor_reasoning_table() }}
+
+{{ m.low_confidence_callout() }}
+
+## V. Weight-Sensitivity Summary
+
+The engine perturbs each of the 8 rubric sub-weights by ±20% (within-group renormalized so the perturbed rubric still sums to 1.0) and re-evaluates the composite. **{{ sensitivity_flips_count }} of 16 perturbations flip the verdict.** The maximum |Δ composite| under any single-weight perturbation is {{ sensitivity_max_delta_str }}.
+
+## VI. Open Factual Questions
+
+{% if auto_open_questions -%}
+The engine has surfaced the following structural unknowns based on input characteristics:
+
+{% for q in auto_open_questions -%}
+- {{ q }}
+{% endfor %}
+{% endif -%}
+{% if counsel_open_questions -%}
+Counsel has added the following questions for the client:
+
+{% for q in counsel_open_questions -%}
+- {{ q }}
+{% endfor %}
+{% endif -%}
+{% if not auto_open_questions and not counsel_open_questions -%}
+_None at this time._
+{% endif %}
+
+---
+
+## Disclaimer
+
+This memorandum is preliminary and is provided solely for purposes of internal discussion among counsel and the engagement team. It does not constitute legal advice to the Company and may not be relied upon by any other person. The analysis above is based on the facts available as of the date hereof; counsel reserves the right to revise the materiality determination upon receipt of additional facts. {{ placeholder_review }}
+
+---
+
+[^gerding]: Erik Gerding, *Disclosure of Cybersecurity Incidents Determined To Be Material and Other Cybersecurity Incidents* (May 21, 2024) (statement of SEC Director of Corporation Finance).

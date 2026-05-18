@@ -24,6 +24,7 @@ from .inputs import (
     GerdingFactor,
     IncidentContext,
     MaterialityInputs,
+    MemoMetadata,
     QualitativeFactor,
     QualitativeFactors,
     SeverityLabel,
@@ -50,6 +51,7 @@ __all__ = [
     "QualitativeFactor",
     "QualitativeFactors",
     "IncidentContext",
+    "MemoMetadata",
     "MaterialityInputs",
     # Scoring primitives
     "SEVERITY_SCORES",

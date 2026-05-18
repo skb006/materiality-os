@@ -119,6 +119,16 @@ class Determination(BaseModel):
     p_not_material_mc: float = Field(ge=0.0, le=1.0)
     p_indeterminate_mc: float = Field(ge=0.0, le=1.0)
     composite_score_mc_p5_p95: tuple[float, float]
+    # FAIR anchor snapshot — denormalized from the FAIRResult so the
+    # drafter can render the memo's FAIR summary without taking the
+    # FAIRResult as a separate argument (keeps build_render_context's
+    # locked (inputs, determination) signature self-sufficient).
+    fair_ale: float = Field(ge=0.0)
+    fair_p50: float = Field(ge=0.0)
+    fair_var95: float = Field(ge=0.0)
+    fair_var99: float = Field(ge=0.0)
+    fair_n_iterations: int = Field(gt=0)
+    fair_seed: int
     qual_subscore_confidence: ConfidenceLabel
     factors_driving_low_confidence: tuple[GerdingFactor, ...] = Field(
         default_factory=tuple
@@ -214,6 +224,12 @@ def score_materiality(
         p_not_material_mc=p_not_material_mc,
         p_indeterminate_mc=p_indeterminate_mc,
         composite_score_mc_p5_p95=(float(p5), float(p95)),
+        fair_ale=fair_result.ale,
+        fair_p50=fair_result.p50,
+        fair_var95=fair_result.var95,
+        fair_var99=fair_result.var99,
+        fair_n_iterations=fair_result.n_iterations,
+        fair_seed=fair_result.seed,
         qual_subscore_confidence=qual_conf,
         factors_driving_low_confidence=low_factors,
         weight_sensitivity_rows=tuple(sensitivity_rows),

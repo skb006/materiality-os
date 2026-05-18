@@ -1,0 +1,40 @@
+{#-
+  Shared macros for the materiality drafter. Templates {% import %} this
+  file as `m` and call macros as `{{ m.banner() }}`.
+
+  Macros produce self-contained markdown blocks; the calling template
+  adds surrounding blank lines as needed.
+
+  Whitespace control: outer macros use {%- ... -%} to suppress the
+  newlines they would otherwise introduce around their tags, so each
+  macro's output is exactly what is written between the tags.
+-#}
+
+{%- macro banner() -%}
+{{ placeholder_review }} — DRAFT FOR DISCUSSION ONLY
+{%- endmacro %}
+
+
+{%- macro fair_summary_paragraph() -%}
+The Factor Analysis of Information Risk (FAIR) Monte Carlo simulation, run at {{ n_iterations_str }} iterations under seed {{ fair_seed }}, produces an annualized expected loss (ALE) of **{{ ale_rounded }}** ({{ ale_exact }} on the deterministic mean). The median single-year loss (P50) is {{ p50_rounded }}; the 95th-percentile annual loss is {{ var95_rounded }}, and the 99th-percentile annual loss is {{ var99_rounded }}. The 90% confidence interval on the composite materiality score is [{{ composite_p5_str }}, {{ composite_p95_str }}].
+{%- endmacro %}
+
+
+{%- macro per_factor_reasoning_table() -%}
+| Factor | Kind | Score | Weight | Contribution | Confidence | Reasoning |
+|---|---|---:|---:|---:|---|---|
+{% for row in per_factor_rows -%}
+| {{ row.label }} | {{ row.kind }} | {{ row.score_str }} | {{ row.weight_str }} | {{ row.contribution_str }} | {{ row.confidence }} | {{ row.reasoning }} |
+{% endfor -%}
+{%- endmacro %}
+
+
+{%- macro low_confidence_callout() -%}
+{% if qual_confidence_low -%}
+> **Aggregate qualitative confidence: low.** The following factor(s) were graded with low input confidence and merit additional diligence before the determination is treated as final:
+>
+{% for label in factors_driving_low_confidence_labels -%}
+> - **{{ label }}**
+{% endfor -%}
+{%- endif -%}
+{%- endmacro %}

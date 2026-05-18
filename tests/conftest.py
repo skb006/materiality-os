@@ -2,15 +2,17 @@
 
 The Northbridge fixtures below are the canonical test scenarios used by
 the determination tests AND by the buyer-facing Scenario A demo gate
-before the scorer commit. Each scenario shares the same issuer
-(Northbridge Industrial Holdings, Inc. / NBRX) but varies the operational
-facts so the three land in different verdict bands:
+before each commit. Each scenario shares the same issuer (Northbridge
+Industrial Holdings, Inc. / NBRX) but varies the operational facts so
+the three land in different verdict bands:
 
   A  confirmed exfiltration + extended BI         → material
   B  phishing test failure + endpoint containment → not_material
   C  third-party SSO bug + ambiguous scope        → indeterminate_pending_investigation
 """
 from __future__ import annotations
+
+from datetime import date
 
 import pytest
 
@@ -19,6 +21,7 @@ from materiality_os.materiality import (
     GerdingFactor,
     IncidentContext,
     MaterialityInputs,
+    MemoMetadata,
     QualitativeFactor,
     QualitativeFactors,
 )
@@ -34,11 +37,24 @@ def fixed_seed() -> int:
 # ---------------------------------------------------------------------------
 # Northbridge baseline issuer
 # ---------------------------------------------------------------------------
+def _northbridge_memo() -> MemoMetadata:
+    """Shared memo header metadata across all three Northbridge scenarios.
+    The literal lowercase `[date]` in `re` is the partner-style fill-in
+    marker counsel resolves per matter; it is intentionally NOT one of the
+    three locked uppercase bracket tags."""
+    return MemoMetadata(
+        to="[GC, Northbridge Industrial Holdings]",
+        from_="[Outside Counsel]",
+        re="Materiality Determination — Cybersecurity Incident, [date]",
+    )
+
+
 def _northbridge_base_context(
     *,
     customers_exposed: int,
     business_interruption_days: float,
     incident_summary: str,
+    incident_date: date,
 ) -> IncidentContext:
     """Shared issuer financials. Per-scenario operational facts differ."""
     return IncidentContext(
@@ -50,6 +66,7 @@ def _northbridge_base_context(
         customers_exposed=customers_exposed,
         business_interruption_days=business_interruption_days,
         incident_summary=incident_summary,
+        incident_date=incident_date,
     )
 
 
@@ -84,9 +101,11 @@ def scenario_a_fair_result(
 @pytest.fixture
 def scenario_a_inputs() -> MaterialityInputs:
     return MaterialityInputs(
+        memo=_northbridge_memo(),
         incident=_northbridge_base_context(
             customers_exposed=3_500,
             business_interruption_days=5.0,
+            incident_date=date(2026, 3, 14),
             incident_summary=(
                 "Ransomware encryption of ERP cluster on 2026-03-14; "
                 "confirmed exfiltration of ~3,500 customer contract records "
@@ -173,9 +192,11 @@ def scenario_b_fair_result(
 @pytest.fixture
 def scenario_b_inputs() -> MaterialityInputs:
     return MaterialityInputs(
+        memo=_northbridge_memo(),
         incident=_northbridge_base_context(
             customers_exposed=1,
             business_interruption_days=0.0,
+            incident_date=date(2026, 4, 22),
             incident_summary=(
                 "Single user clicked a phishing test that resembled a real "
                 "vendor onboarding email; endpoint contained within 30 "
@@ -257,9 +278,11 @@ def scenario_c_fair_result(
 @pytest.fixture
 def scenario_c_inputs() -> MaterialityInputs:
     return MaterialityInputs(
+        memo=_northbridge_memo(),
         incident=_northbridge_base_context(
             customers_exposed=400,
             business_interruption_days=2.0,
+            incident_date=date(2026, 4, 2),
             incident_summary=(
                 "Third-party SSO provider disclosed an authentication-"
                 "bypass bug that may have allowed limited customer-"
