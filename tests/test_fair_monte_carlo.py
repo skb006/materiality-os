@@ -123,3 +123,51 @@ def test_result_to_dict_excludes_samples_by_default(
 
     out_full = result.to_dict(include_samples=True)
     assert len(out_full["samples"]) == 500
+
+
+def test_result_surfaces_p50_top_level(
+    sample_inputs: FAIRInputs, fixed_seed: int
+) -> None:
+    """P50 must be a first-class attribute and a top-level dict key — the
+    memo template renders it next to ALE without dict spelunking."""
+    result = simulate(sample_inputs, seed=fixed_seed)
+    assert result.p50 == result.percentiles[50.0]
+    out = result.to_dict()
+    assert out["p50"] == result.p50
+    # ALE is typically larger than P50 on right-skewed loss distributions.
+    assert result.ale >= result.p50
+
+
+def test_result_to_dict_includes_ale_vs_midpoint_note(
+    sample_inputs: FAIRInputs, fixed_seed: int
+) -> None:
+    out = simulate(sample_inputs, seed=fixed_seed).to_dict()
+    note = out["notes"]["ale_vs_midpoint"]
+    assert "right-skewed" in note
+    assert "P50" in note
+
+
+def test_drop_samples_returns_new_result(
+    sample_inputs: FAIRInputs, fixed_seed: int
+) -> None:
+    result = simulate(sample_inputs, n_iterations=1_000, seed=fixed_seed)
+    archived = result.drop_samples()
+
+    # Original is untouched (frozen dataclass guarantee).
+    assert result.samples is not None
+    assert len(result.samples) == 1_000
+
+    # Archived copy has samples dropped, everything else equal.
+    assert archived.samples is None
+    assert archived.ale == result.ale
+    assert archived.p50 == result.p50
+    assert archived.var95 == result.var95
+    assert archived.var99 == result.var99
+    assert archived.percentiles == result.percentiles
+    assert archived.exceedance_curve == result.exceedance_curve
+    assert archived.inputs == result.inputs
+
+    # Archived result still serializes cleanly.
+    out = archived.to_dict(include_samples=True)
+    assert out["samples"] is None
+    assert out["ale"] == result.ale

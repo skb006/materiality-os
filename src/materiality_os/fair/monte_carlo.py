@@ -13,7 +13,7 @@ No network calls — all computation is local.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -32,32 +32,52 @@ REPORTED_PERCENTILES: tuple[float, ...] = (5, 10, 25, 50, 75, 90, 95, 99)
 EXCEEDANCE_CURVE_POINTS: int = 100
 
 
+_ALE_VS_MIDPOINT_NOTE: str = (
+    "ALE (mean expected annual loss) exceeds the deterministic mid-point "
+    "anchor because the per-event loss distribution is right-skewed and the "
+    "factors compound multiplicatively (Jensen's inequality). The median "
+    "(P50) is the more representative 'typical year' figure; ALE captures "
+    "the influence of the tail."
+)
+
+
 @dataclass(frozen=True)
 class FAIRResult:
     """Output of a single FAIR Monte Carlo run.
 
     All loss values are USD per year (annualized). `samples` holds the
     full per-iteration loss array — useful for downstream sensitivity
-    analysis and notebook plotting. `exceedance_curve` is a downsampled
-    (loss_threshold, prob_exceeds) pair list for compact rendering.
+    analysis and notebook plotting; can be dropped via `drop_samples()`
+    for archival or when holding many sensitivity-run results in memory.
+    `exceedance_curve` is a downsampled (loss_threshold, prob_exceeds)
+    pair list for compact rendering.
     """
 
     ale: float
+    p50: float
     var95: float
     var99: float
     percentiles: dict[float, float]
     exceedance_curve: list[tuple[float, float]]
     n_iterations: int
     seed: int
-    samples: np.ndarray = field(repr=False)
+    samples: np.ndarray | None = field(repr=False)
     inputs: FAIRInputs
+
+    def drop_samples(self) -> "FAIRResult":
+        """Return a copy with `samples=None`. The scorer's sensitivity
+        sweeps produce many transient results; keep the primary run's
+        samples for plotting and drop the rest."""
+        return replace(self, samples=None)
 
     def to_dict(self, include_samples: bool = False) -> dict[str, Any]:
         """JSON-serializable view. Excludes the 50k-element samples array
         by default — set include_samples=True only when persisting a full
-        re-runnable record."""
+        re-runnable record. P50 is surfaced as a top-level key so the
+        memo template can show it next to ALE without dict gymnastics."""
         out: dict[str, Any] = {
             "ale": self.ale,
+            "p50": self.p50,
             "var95": self.var95,
             "var99": self.var99,
             "percentiles": {str(k): v for k, v in self.percentiles.items()},
@@ -65,9 +85,12 @@ class FAIRResult:
             "n_iterations": self.n_iterations,
             "seed": self.seed,
             "inputs": self.inputs.model_dump(),
+            "notes": {"ale_vs_midpoint": _ALE_VS_MIDPOINT_NOTE},
         }
         if include_samples:
-            out["samples"] = self.samples.tolist()
+            out["samples"] = (
+                self.samples.tolist() if self.samples is not None else None
+            )
         return out
 
 
@@ -105,6 +128,7 @@ def simulate(
     percentiles = {
         float(p): float(v) for p, v in zip(REPORTED_PERCENTILES, pct_values)
     }
+    p50 = percentiles[50.0]
     var95 = percentiles[95.0]
     var99 = percentiles[99.0]
 
@@ -112,6 +136,7 @@ def simulate(
 
     return FAIRResult(
         ale=ale,
+        p50=p50,
         var95=var95,
         var99=var99,
         percentiles=percentiles,

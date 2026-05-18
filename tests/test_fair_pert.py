@@ -1,6 +1,8 @@
 """Tests for the PERT distribution sampler."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -46,3 +48,23 @@ def test_pert_deterministic_under_seed() -> None:
     s1 = sample_pert(est, n=1000, rng=np.random.default_rng(123))
     s2 = sample_pert(est, n=1000, rng=np.random.default_rng(123))
     assert np.array_equal(s1, s2)
+
+
+def test_pert_range_ratio_normal() -> None:
+    est = PERTEstimate(min=2.0, most_likely=5.0, max=20.0)
+    assert est.range_ratio == 10.0
+    assert est.is_wide is False  # exactly at threshold, not strictly greater
+
+
+def test_pert_range_ratio_wide() -> None:
+    est = PERTEstimate(min=1.0, most_likely=5.0, max=25.0)
+    assert est.range_ratio == 25.0
+    assert est.is_wide is True
+
+
+def test_pert_range_ratio_infinite_when_min_zero() -> None:
+    """min == 0 is itself a signal that the lower bound is unknown — model
+    it as an infinite ratio so the scorer's is_wide check always trips."""
+    est = PERTEstimate(min=0.0, most_likely=5.0, max=25.0)
+    assert math.isinf(est.range_ratio)
+    assert est.is_wide is True

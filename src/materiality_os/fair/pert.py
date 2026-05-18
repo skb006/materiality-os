@@ -55,6 +55,22 @@ class PERTEstimate(BaseModel):
         sanity-checking Monte Carlo output."""
         return self.most_likely
 
+    @property
+    def range_ratio(self) -> float:
+        """max / min — proxy for input uncertainty. Infinite when min is 0,
+        which is itself a strong signal that the lower bound is unknown."""
+        if self.min <= 0.0:
+            return float("inf")
+        return self.max / self.min
+
+    @property
+    def is_wide(self) -> bool:
+        """True if the estimate spans more than an order of magnitude. The
+        scorer treats wide inputs as structural unknowns worth surfacing
+        to counsel — a 10x spread on PLM means we cannot tell a $1M from a
+        $10M outcome, which is decision-relevant."""
+        return self.range_ratio > 10.0
+
     def beta_shape_params(self) -> tuple[float, float]:
         """Return Beta(alpha, beta) shape parameters for the modified PERT
         formulation. Degenerate when min==max — caller must guard."""
