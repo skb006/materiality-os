@@ -249,3 +249,13 @@ class MaterialityInputs(BaseModel):
         "placeholders if omitted; populate per matter to render the memo "
         "with real header text.",
     )
+    incident_disclosure_text: str | None = Field(
+        default=None,
+        description="8-K-voice rewrite of the incident_summary, supplied "
+        "by counsel for the public filing draft. When None, the 8-K "
+        "renders the raw incident_summary with a sentence-final "
+        "[TO BE CONFIRMED] marker signaling that counsel must rewrite "
+        "for 8-K voice before filing. When provided, used verbatim with "
+        "no engine-added marker. The internal memorandum always uses the "
+        "raw incident_summary regardless of this field.",
+    )

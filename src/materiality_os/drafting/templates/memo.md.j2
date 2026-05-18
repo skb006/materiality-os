@@ -17,7 +17,7 @@
 
 {{ verdict_phrase }}
 
-The composite materiality score under `{{ rubric_name }}` is **{{ composite_str }}** (material ≥ {{ threshold_material_str }}; not material ≤ {{ threshold_not_material_str }}). The 90% Monte Carlo confidence interval on the composite is [{{ composite_p5_str }}, {{ composite_p95_str }}]. Monte Carlo verdict probabilities — P(material) = **{{ p_material_pct }}**, P(not material) = {{ p_not_material_pct }}, P(indeterminate) = {{ p_indeterminate_pct }}. Aggregate qualitative input confidence: **{{ qual_subscore_confidence }}**.
+The composite materiality score under `{{ rubric_name }}` is **{{ composite_str }}** (material ≥ {{ threshold_material_str }}; not material ≤ {{ threshold_not_material_str }}). The 90% Monte Carlo confidence interval on the composite is [{{ composite_p5_str }}, {{ composite_p95_str }}]. Monte Carlo verdict probabilities — P(material) = **{{ p_material_pct }}**, P(not material) = {{ p_not_material_pct }}, P(indeterminate) = {{ p_indeterminate_pct }}. Aggregate qualitative input confidence: **{{ qual_subscore_confidence | capitalize }}**.
 
 ## II. Incident Summary
 

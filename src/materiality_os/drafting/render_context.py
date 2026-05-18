@@ -73,10 +73,9 @@ _VERDICT_PHRASES_RAW: dict[str, str] = {
     ),
     "indeterminate_pending_investigation": (
         "Counsel's materiality determination is pending continued "
-        "investigation. The factual record has not yet developed "
+        "investigation; the factual record has not yet developed "
         "sufficiently to support a final determination under Item 1.05 "
-        "of Form 8-K; this memorandum reflects counsel's analysis as of "
-        "the date hereof, and counsel reserves the right to revise the "
+        "of Form 8-K, and counsel reserves the right to revise the "
         "determination upon receipt of additional facts."
     ),
 }
@@ -131,6 +130,7 @@ class RenderContext(BaseModel):
 
     # --- Incident facts (rendered) ---
     incident_summary: str
+    incident_disclosure_block: str  # 8-K body text (user-provided OR fallback w/ TBC)
     annual_revenue_exact: str
     annual_revenue_rounded: str
     net_income_exact: str
@@ -177,9 +177,9 @@ class RenderContext(BaseModel):
     fair_seed: int
 
     # --- Qualitative ---
-    qual_subscore_confidence: str
+    qual_subscore_confidence: str  # raw lowercase ('low'/'medium'/'high'); template applies | capitalize
     qual_confidence_low: bool
-    factors_driving_low_confidence_labels: tuple[str, ...]
+    factors_driving_low_confidence: tuple[str, ...]
     per_factor_rows: tuple[FactorRow, ...]
 
     # --- Conditional flags ---
@@ -500,11 +500,23 @@ def build_render_context(
     regulator_engaged = qual_lit_reg.severity in ("high", "severe")
     qual_confidence_low = determination.qual_subscore_confidence == "low"
 
-    # Factor labels
-    factors_driving_low_labels = tuple(
+    # Factor labels (human-readable, in canonical Gerding order)
+    factors_driving_low_confidence_labels = tuple(
         _GERDING_DISPLAY_LABELS[f]
         for f in determination.factors_driving_low_confidence
     )
+
+    # 8-K body block: counsel-supplied 8-K-voice text used verbatim when
+    # provided; otherwise the raw incident_summary with a sentence-final
+    # TBC marker so the partner sees that the 8-K voice rewrite is still
+    # owed before filing.
+    if inputs.incident_disclosure_text is not None:
+        incident_disclosure_block = inputs.incident_disclosure_text
+    else:
+        incident_disclosure_block = (
+            f"{incident.incident_summary} "
+            f"{render_placeholder(TO_BE_CONFIRMED)}"
+        )
 
     # Per-factor rows
     per_factor_rows = _build_per_factor_rows(inputs, determination)
@@ -544,6 +556,7 @@ def build_render_context(
         ticker=incident.ticker,
         # Incident facts
         incident_summary=incident.incident_summary,
+        incident_disclosure_block=incident_disclosure_block,
         annual_revenue_exact=_format_dollars_exact(incident.annual_revenue_usd),
         annual_revenue_rounded=_format_dollars_rounded(incident.annual_revenue_usd),
         net_income_exact=_format_dollars_exact(incident.net_income_usd),
@@ -584,11 +597,12 @@ def build_render_context(
         n_iterations_str=f"{determination.fair_n_iterations:,}",
         fair_seed=determination.fair_seed,
         # Qualitative
-        qual_subscore_confidence=_format_confidence_label(
-            determination.qual_subscore_confidence
-        ),
+        # Raw lowercase ('low' / 'medium' / 'high') so the memo template
+        # can apply `| capitalize` at render time (separation of model
+        # data from presentation).
+        qual_subscore_confidence=determination.qual_subscore_confidence,
         qual_confidence_low=qual_confidence_low,
-        factors_driving_low_confidence_labels=factors_driving_low_labels,
+        factors_driving_low_confidence=factors_driving_low_confidence_labels,
         per_factor_rows=per_factor_rows,
         # Conditional flags
         investigation_ongoing=investigation_ongoing,

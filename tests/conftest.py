@@ -158,6 +158,14 @@ def scenario_a_inputs() -> MaterialityInputs:
             most_likely=20_000_000.0,
             max=80_000_000.0,
         ),
+        incident_disclosure_text=(
+            "The incident involved unauthorized encryption of the "
+            "Company's enterprise resource planning systems and the "
+            "unauthorized acquisition of approximately 3,500 customer "
+            "contract records, including pricing and counterparty terms. "
+            "The Company restored affected operations from immutable "
+            "backup systems."
+        ),
     )
 
 

@@ -33,7 +33,7 @@ The Factor Analysis of Information Risk (FAIR) Monte Carlo simulation, run at {{
 {% if qual_confidence_low -%}
 > **Aggregate qualitative confidence: low.** The following factor(s) were graded with low input confidence and merit additional diligence before the determination is treated as final:
 >
-{% for label in factors_driving_low_confidence_labels -%}
+{% for label in factors_driving_low_confidence -%}
 > - **{{ label }}**
 {% endfor -%}
 {%- endif -%}
