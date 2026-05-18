@@ -1,0 +1,166 @@
+"""default.v1 — canonical Materiality OS rubric weights.
+
+This file is the engine's canonical scoring rubric. Every weight below
+is documented with the legal and quantitative reasoning that anchors
+it. A partner reviewing this file should be able to read it end-to-end
+in under five minutes and either agree with each weight or override
+specific ones for a specific matter — no hidden constants, no opaque
+models. Treat this file as a legal exhibit, not a configuration blob;
+it is the kind of artifact that gets screenshotted in a sales call and
+that opposing counsel may cite if a determination is later challenged.
+
+========================================================================
+COMPOSITE FORMULA
+========================================================================
+
+    composite = w_q * quant_subscore + w_l * qual_subscore
+
+    where w_q, w_l live on RubricConfig (default 0.5 / 0.5 per Gerding
+    2024's co-equal weighting), and quant_subscore / qual_subscore are
+    weighted blends of the per-factor scores below.
+
+========================================================================
+QUANTITATIVE WEIGHTS (sum = 1.0)
+========================================================================
+
+ALE-vs-revenue (0.40)
+    The largest single quant weight. Anchored to SAB 99's traditional
+    materiality reference point: items reaching 5% of an income-statement
+    benchmark are presumptively material. Annualized expected loss (ALE)
+    measured against revenue is the headline number disclosure committees
+    discuss on the next earnings call whether or not it triggers 8-K. We
+    weight it most heavily because (a) it is the most defensible
+    quantitative anchor in active SEC enforcement practice, and (b) it
+    survives the qualitative overlay better than narrower ratios: even an
+    incident with low reputational impact is material if it costs 5% of
+    revenue.
+
+Regulatory fine exposure (0.25)
+    Distinct from ALE because fines are not always captured in FAIR's
+    primary/secondary loss magnitudes (the FAIR practitioner community
+    explicitly treats regulatory exposure as a separate Secondary Loss
+    component, and many engagements model it independently). Twenty-five
+    percent reflects the post-2023 enforcement intensity — the Marriott,
+    Equifax, and Capital One precedents established that fine exposure
+    alone can drive disclosure obligations even when direct loss is
+    bounded. Scored against net income because fines hit the income
+    statement directly and SAB 99's 5%-of-NI anchor applies cleanly.
+
+Customer count exposed (0.20)
+    Independent of the financial loss number. A breach affecting 25% of
+    customers is presumptively material on relationship and notification
+    grounds even when the dollar loss is modest — every major state
+    breach-notification statute uses an exposure-count trigger (typically
+    500 records minimum), and customer churn following large exposure
+    events is empirically larger than churn following large-loss-low-
+    exposure events. Weighted at 20% rather than 25% because customer
+    relationship harm is also partially captured on the qualitative side
+    (customer_vendor_relationships) — we avoid double-counting.
+
+Business-interruption days (0.15)
+    The smallest quant weight because business-interruption cost is
+    partially captured by FAIR's primary loss magnitude (direct downtime
+    cost) and partially by the customer-relationship qualitative
+    (extended outages drive churn). We surface BI as its own factor
+    nonetheless because duration is a discrete public fact that drives
+    disclosure visibility and timing: a 7-day outage is news in a way
+    that an equivalent-cost 12-hour outage is not. Breakpoints
+    (1/3/7/14/30 days) anchor to common SLA tiers and recent precedent.
+
+========================================================================
+QUALITATIVE WEIGHTS (sum = 1.0) — per Gerding May 21, 2024 statement
+========================================================================
+
+Litigation/regulatory likelihood (0.30)
+    The largest qualitative weight. Gerding's May-2024 statement
+    explicitly elevated follow-on litigation and regulatory action as a
+    co-equal materiality factor, observing that the prospect of
+    securities class actions, derivative suits, and regulatory inquiries
+    can independently support a materiality determination even when
+    direct loss is bounded. Often the most decision-pivotal qualitative
+    factor because follow-on exposure compounds the underlying cost.
+
+Customer/vendor relationships (0.25)
+    Per Gerding: contract terminations, repricing, churn-driven revenue
+    impact, and key-vendor renegotiation pressure. Twenty-five percent
+    weight because relationship deterioration is often the
+    "non-quantifiable" element that disclosure committees emphasize when
+    quant factors are ambiguous. Distinguished from competitiveness by
+    its bilateral, contract-driven nature — this captures the named
+    customer and key vendor; competitiveness captures the broader market
+    posture.
+
+Reputation (0.25)
+    Per Gerding: brand impact, media salience, ESG/governance ratings,
+    talent pipeline, secondary investor-relations consequences. Tied
+    with customer/vendor relationships at 25% because both reflect
+    Gerding's elevation of relationship-based factors to the same tier
+    as litigation exposure. Slightly under litigation because
+    reputational effects are partly priced into the underlying facts as
+    they become public, whereas litigation exposure compounds with each
+    follow-on filing.
+
+Competitiveness (0.20)
+    Per Gerding: loss of competitive position attributable to the
+    incident — exfiltration of pricing or product-roadmap data,
+    disruption letting a competitor win share, security-posture
+    disclosure relative to peers. The smallest qualitative weight (20%)
+    because competitive harm typically requires specific articulation —
+    generic "they'll know our security posture" claims do not move the
+    needle, and the strongest competitive-harm fact patterns (confirmed
+    trade-secret exfil with a known competitor beneficiary) are rare and
+    well-handled by the litigation factor as well.
+
+========================================================================
+ATTORNEY REVIEW REQUIRED — DRAFT FOR DISCUSSION ONLY
+========================================================================
+
+Every output of the engine using this rubric is a draft for discussion
+among counsel. Nothing here is legal advice. Firms are expected to fork
+this rubric per-engagement and document any deviation.
+"""
+from __future__ import annotations
+
+from types import MappingProxyType
+
+from .inputs import GerdingFactor
+
+RUBRIC_NAME: str = "default.v1"
+
+# Quantitative sub-weights, keyed by string name so the determination
+# orchestrator can iterate and the weight-sensitivity sweep can perturb
+# each weight by name.
+_QUANT_WEIGHTS_RAW: dict[str, float] = {
+    "ale_vs_revenue": 0.40,
+    "regulatory_fine_exposure": 0.25,
+    "customer_count_exposed": 0.20,
+    "business_interruption_days": 0.15,
+}
+QUANT_WEIGHTS: "MappingProxyType[str, float]" = MappingProxyType(
+    _QUANT_WEIGHTS_RAW
+)
+
+# Qualitative sub-weights per Gerding May-2024 statement. Keyed by
+# GerdingFactor so the orchestrator matches on enum, not string.
+_QUAL_WEIGHTS_RAW: dict[GerdingFactor, float] = {
+    GerdingFactor.LITIGATION_REGULATORY: 0.30,
+    GerdingFactor.CUSTOMER_VENDOR_RELATIONSHIPS: 0.25,
+    GerdingFactor.REPUTATION: 0.25,
+    GerdingFactor.COMPETITIVENESS: 0.20,
+}
+QUAL_WEIGHTS: "MappingProxyType[GerdingFactor, float]" = MappingProxyType(
+    _QUAL_WEIGHTS_RAW
+)
+
+# Import-time sanity checks. A weights table that does not sum to 1.0
+# silently degrades the composite-score interpretation, so we fail loud.
+_QUANT_SUM = sum(QUANT_WEIGHTS.values())
+_QUAL_SUM = sum(QUAL_WEIGHTS.values())
+assert abs(_QUANT_SUM - 1.0) < 1e-9, (
+    f"default.v1 QUANT_WEIGHTS must sum to 1.0; got {_QUANT_SUM}. "
+    "Adjust the per-weight values above before shipping."
+)
+assert abs(_QUAL_SUM - 1.0) < 1e-9, (
+    f"default.v1 QUAL_WEIGHTS must sum to 1.0; got {_QUAL_SUM}. "
+    "Adjust the per-weight values above before shipping."
+)

@@ -1,0 +1,220 @@
+"""Scoring primitives: severity table, thresholds, rubric config, score curves.
+
+Score curves are piecewise-linear with explicitly named breakpoints so a
+reviewing partner can argue with each anchor on its merits rather than
+opening a logistic-regression black box. Anchors borrow from:
+
+  - SAB 99 (1999) — 5% of net income as the traditional quantitative
+    materiality reference point for income-statement items.
+  - SEC Final Rule, *Cybersecurity Risk Management, Strategy, Governance,
+    and Incident Disclosure* (Aug. 2023) — qualitative factors are
+    co-equal in cyber materiality.
+  - Gerding statement (May 21, 2024) — clarified that quantitative loss
+    is one input among several; qualitative harm (reputation, customer
+    relationships, competitive position, litigation/regulatory exposure)
+    can independently support a materiality determination.
+
+Treat all default breakpoints as *configurable starting positions*, not
+substantive law. Sub-factor weights live in default.py and are
+documented as a legal exhibit there.
+"""
+from __future__ import annotations
+
+from types import MappingProxyType
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+# ---------------------------------------------------------------------------
+# Severity → score mapping
+# ---------------------------------------------------------------------------
+# Five-point ordinal scale. Frozen at module scope so callers cannot rebind
+# the mapping mid-run; surfaced as a public symbol so the memo template,
+# notebook, and tests all reference the same source of truth.
+
+_SEVERITY_SCORES_RAW: dict[str, float] = {
+    "none": 0.0,
+    "low": 0.25,
+    "moderate": 0.50,
+    "high": 0.75,
+    "severe": 1.0,
+}
+SEVERITY_SCORES: "MappingProxyType[str, float]" = MappingProxyType(
+    _SEVERITY_SCORES_RAW
+)
+
+
+# ---------------------------------------------------------------------------
+# Thresholds and RubricConfig (Pydantic, frozen)
+# ---------------------------------------------------------------------------
+class Thresholds(BaseModel):
+    """Composite-score cutpoints for the verdict.
+
+    Defaults (overrideable per matter):
+        composite >= material        → 'material'
+        composite <= not_material    → 'not_material'
+        otherwise                    → 'indeterminate_pending_investigation'
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    material: float = Field(default=0.65, ge=0.0, le=1.0)
+    not_material: float = Field(default=0.35, ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _check_ordering(self) -> "Thresholds":
+        if not (self.not_material < self.material):
+            raise ValueError(
+                "Require not_material < material; got "
+                f"not_material={self.not_material}, material={self.material}"
+            )
+        return self
+
+
+class RubricConfig(BaseModel):
+    """Top-level composite blend weights.
+
+    Defaults 0.5 / 0.5 per Gerding 2024's elevation of qualitative
+    factors to co-equal weight with quantitative analysis. The Pydantic
+    validator enforces that the two weights sum to exactly 1.0 within
+    float tolerance — there is no defensible interpretation of an
+    out-of-normalization composite.
+
+    Field names `w_q` and `w_l` match the contract negotiated with
+    counsel:
+        w_q ↔ quantitative subscore weight
+        w_l ↔ qualitative (lawyer-graded) subscore weight
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    w_q: float = Field(default=0.5, ge=0.0, le=1.0)
+    w_l: float = Field(default=0.5, ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _check_sum(self) -> "RubricConfig":
+        s = self.w_q + self.w_l
+        if not np.isclose(s, 1.0):
+            raise ValueError(
+                f"w_q + w_l must sum to 1.0; got {s} (w_q={self.w_q}, w_l={self.w_l})"
+            )
+        return self
+
+
+DEFAULT_THRESHOLDS: Thresholds = Thresholds()
+DEFAULT_RUBRIC_CONFIG: RubricConfig = RubricConfig()
+
+
+# ---------------------------------------------------------------------------
+# Score curves (piecewise-linear, saturating)
+# ---------------------------------------------------------------------------
+# Each curve takes a non-negative input and returns a value in [0, 1].
+# The saturating shape reflects that "more than catastrophic" is not
+# meaningfully more material than "catastrophic" — once the score
+# saturates, the qualitative side typically drives any further movement.
+
+# ALE vs revenue --------------------------------------------------------------
+# SAB 99 cites 5% as the traditional quantitative anchor for income-statement
+# items; we apply the same to loss-vs-revenue with a softer curve below 1%
+# (often pre-disclosure-threshold) and saturation at 20%+ (where any
+# additional loss is academic for materiality purposes).
+_ALE_VS_REVENUE_BREAKPOINTS = np.array([0.000, 0.005, 0.010, 0.050, 0.100, 0.200])
+_ALE_VS_REVENUE_SCORES =      np.array([0.000, 0.200, 0.400, 0.700, 0.850, 1.000])
+
+# Customer exposure -----------------------------------------------------------
+# Percent of customer base affected. Steeper than the financial ratios
+# because customer-relationship harm compounds: notification triggers, churn,
+# secondary regulatory exposure. A 25%-exposed incident is presumptively
+# material on customer-relationship grounds even when the loss number is
+# modest.
+_CUST_EXPOSURE_BREAKPOINTS = np.array([0.000, 0.005, 0.010, 0.050, 0.250, 0.500])
+_CUST_EXPOSURE_SCORES =      np.array([0.000, 0.250, 0.400, 0.600, 0.850, 1.000])
+
+# Regulatory fine vs net income ----------------------------------------------
+# SAB 99's 5% anchor applied to fine exposure specifically, against net
+# income. Slightly later saturation (20% NI) because reported fine
+# exposure is typically a pre-negotiation upper bound rather than an
+# expected outcome.
+_REG_FINE_VS_NI_BREAKPOINTS = np.array([0.000, 0.010, 0.030, 0.050, 0.100, 0.200])
+_REG_FINE_VS_NI_SCORES =      np.array([0.000, 0.300, 0.550, 0.700, 0.850, 1.000])
+
+# Business-interruption days --------------------------------------------------
+# Breakpoints anchored to operational disclosure thresholds and recent
+# precedent: 1 day = noticeable but typically absorbed; 3 days = beyond
+# most customer SLAs and notification triggers; 7 days = one-week
+# operational disruption (Equifax, Marriott territory for "material"
+# treatment); 14 days = analyst-notice territory; 30 days = catastrophic.
+_BI_DAYS_BREAKPOINTS = np.array([0.0, 1.0, 3.0, 7.0, 14.0, 30.0])
+_BI_DAYS_SCORES =      np.array([0.0, 0.20, 0.40, 0.65, 0.85, 1.00])
+
+
+def _interp(
+    x: float | np.ndarray,
+    breakpoints: np.ndarray,
+    scores: np.ndarray,
+) -> np.ndarray:
+    """np.interp with explicit OOB behavior: negative inputs clamp to 0.0,
+    inputs above the last breakpoint clamp to 1.0. Always returns ndarray
+    for caller-side uniformity; cast to float at the boundary if needed."""
+    clipped = np.maximum(np.asarray(x, dtype=float), 0.0)
+    return np.interp(clipped, breakpoints, scores, left=0.0, right=1.0)
+
+
+def score_ale_vs_revenue(
+    loss: float | np.ndarray, annual_revenue_usd: float
+) -> np.ndarray:
+    if annual_revenue_usd <= 0.0:
+        raise ValueError(
+            f"annual_revenue_usd must be positive; got {annual_revenue_usd}"
+        )
+    return _interp(
+        np.asarray(loss, dtype=float) / annual_revenue_usd,
+        _ALE_VS_REVENUE_BREAKPOINTS,
+        _ALE_VS_REVENUE_SCORES,
+    )
+
+
+def score_customer_exposure(
+    customers_exposed: int, total_customer_count: int
+) -> float:
+    if total_customer_count <= 0:
+        raise ValueError(
+            f"total_customer_count must be positive; got {total_customer_count}"
+        )
+    if customers_exposed < 0:
+        raise ValueError(
+            f"customers_exposed must be non-negative; got {customers_exposed}"
+        )
+    ratio = customers_exposed / total_customer_count
+    return float(
+        _interp(ratio, _CUST_EXPOSURE_BREAKPOINTS, _CUST_EXPOSURE_SCORES)
+    )
+
+
+def score_regulatory_fine(
+    fine_usd: float | np.ndarray, net_income_usd: float
+) -> np.ndarray:
+    """Uses abs(net_income_usd) — a loss-making issuer still has a
+    meaningful denominator (the magnitude of operating performance).
+    A net income of exactly zero is pathological and triggers saturation
+    to 1.0 (any nonzero fine is presumptively material in that regime)."""
+    ni = abs(net_income_usd)
+    fine_arr = np.asarray(fine_usd, dtype=float)
+    if ni <= 0.0:
+        return np.ones_like(fine_arr)
+    return _interp(
+        fine_arr / ni,
+        _REG_FINE_VS_NI_BREAKPOINTS,
+        _REG_FINE_VS_NI_SCORES,
+    )
+
+
+def score_business_interruption_days(days: float) -> float:
+    """Map business-interruption duration (days) to a [0, 1] score.
+
+    See module docstring for the rationale anchoring each breakpoint to
+    operational disclosure thresholds.
+    """
+    if days < 0.0:
+        raise ValueError(f"business_interruption_days must be >= 0; got {days}")
+    return float(_interp(days, _BI_DAYS_BREAKPOINTS, _BI_DAYS_SCORES))
