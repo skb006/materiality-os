@@ -30,3 +30,6 @@ uv.lock.backup
 # Local incident inputs (PII risk — never commit a real one)
 incidents/local/
 *.incident.json
+
+# CLI output drafts (regenerable; not source-of-truth)
+outputs/
