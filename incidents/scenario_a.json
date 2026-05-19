@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Northbridge Industrial Holdings]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, [date]"
+    },
+    "incident": {
+      "entity_name": "Northbridge Industrial Holdings, Inc.",
+      "ticker": "NBRX",
+      "annual_revenue_usd": 2400000000.0,
+      "net_income_usd": 180000000.0,
+      "total_customer_count": 12500,
+      "customers_exposed": 3500,
+      "business_interruption_days": 5.0,
+      "incident_summary": "Ransomware encryption of ERP cluster on 2026-03-14; confirmed exfiltration of ~3,500 customer contract records including pricing and counterparty terms; operations restored from immutable backups after 5 days.",
+      "incident_date": "2026-03-14"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "severe",
+          "evidence_notes": "Major industry-press coverage within 48 hours; CEO email to top 200 customers drafted by communications team.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Three Tier-1 customer contracts have data-incident notification clauses with 72-hour windows; two have MAC-style termination rights.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Exfiltrated contract pricing data could disadvantage Northbridge in next bid cycle with key OEM customers.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "severe",
+          "evidence_notes": "State AG notification triggered in 8 states; FTC sweep highly likely given record count and exfil confirmation; shareholder derivative suit anticipated.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 3000000.0,
+      "most_likely": 20000000.0,
+      "max": 80000000.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "The incident involved unauthorized encryption of the Company's enterprise resource planning systems and the unauthorized acquisition of approximately 3,500 customer contract records, including pricing and counterparty terms. The Company restored affected operations from immutable backup systems."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 2.0,
+      "most_likely": 5.0,
+      "max": 12.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 0.10,
+      "most_likely": 0.30,
+      "max": 0.60,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 10000000.0,
+      "most_likely": 40000000.0,
+      "max": 120000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 20000000.0,
+      "most_likely": 60000000.0,
+      "max": 180000000.0,
+      "confidence": 4.0
+    },
+    "notes": "Scenario A — confirmed exfiltration, sector enforcement focus."
+  }
+}

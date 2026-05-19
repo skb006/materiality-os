@@ -76,6 +76,8 @@ def _northbridge_base_context(
 @pytest.fixture
 def scenario_a_fair_inputs() -> FAIRInputs:
     """High loss profile: ransomware with confirmed exfil, full ERP outage."""
+    # Mirrored verbatim in ``incidents/scenario_a.json``; parity asserted by
+    # ``tests/test_cli.py::test_scenario_a_json_matches_conftest_fair_inputs``.
     return FAIRInputs(
         threat_event_frequency=PERTEstimate(min=2.0, most_likely=5.0, max=12.0),
         vulnerability=PERTEstimate(min=0.10, most_likely=0.30, max=0.60),
@@ -100,6 +102,9 @@ def scenario_a_fair_result(
 
 @pytest.fixture
 def scenario_a_inputs() -> MaterialityInputs:
+    # Mirrored verbatim in ``incidents/scenario_a.json``; parity asserted by
+    # ``tests/test_cli.py::test_scenario_a_json_matches_conftest_materiality_inputs``.
+    # Update the JSON file in lockstep when the facts here change.
     return MaterialityInputs(
         memo=_northbridge_memo(),
         incident=_northbridge_base_context(
