@@ -1,6 +1,58 @@
 # v1.1 backlog
 
-- Rename `memo.from_` to `memo_from` or add a Pydantic alias so on-disk JSON shows `from` not `from_`.
+## Calibration remediation (priority order)
+
+Driven by `docs/CALIBRATION_v1.0_FINDINGS.md` — v1.0 reproduces only **1 of 6**
+ground-truth verdicts in the calibration corpus. Validate every fix against the
+corpus (`incidents/calibration/`, runner `tests/test_calibration_corpus.py`).
+When all six cases pass, flip `GATING = True` in that test to make the corpus
+the regression gate. Do the fixes in this order — #3 is gated on #1 and #2.
+
+1. **Structural-zero renormalization.** When a quant sub-factor is legitimately
+   zero (no fine assessed → `score_regulatory_fine`; no PII exfil →
+   `score_customer_exposure`), suppress it and renormalize the remaining quant
+   weights instead of blending in a zero at full weight. Today the
+   regulatory-fine (0.25) + customer-count (0.20) slots silently cap the quant
+   subscore at ~0.55 for operational incidents. See findings §"problem #1";
+   weights at `default.py:134-137`. **Validate:** `clorox_2023`, `caesars_2023`
+   should stop collapsing to indeterminate. (Folds in the earlier
+   `default.v1.ops` idea — prefer suppress+renormalize over a separate ops
+   rubric; an explicit business-interruption-revenue-loss sub-weight is a
+   secondary option to evaluate, and keeping v1.0 selectable as a flagged
+   variant remains open.)
+
+2. **ALE-vs-revenue denominator fix.** `score_ale_vs_revenue` divides a
+   typically quarter-sized disclosed loss by *annual* revenue
+   (`scoring.py:163-174`, divisor `annual_revenue_usd` at line 171), diluting it
+   ~4× below the SAB-99 curve (`scoring.py:121-122`). Make the factor
+   period-aware. See findings §"problem #2". **Validate:** `mgm_2023` (~2.5% of
+   a quarter must not read as ~0.7% of a year).
+
+3. **Blend / cutpoint retune — GATED ON #1 AND #2.** Only after the structural
+   distortions are removed, retune the 0.50/0.50 quant/qual blend
+   (`scoring.py:91-92`) and the `material=0.65 / not_material=0.35` cutpoints
+   (`scoring.py:61-62`, currently uncited constants). Do NOT retune around the
+   bugs. See findings §"problem #3" and §"Uncalibrated verdict cutpoints".
+   **Validate:** both `unitedhealth_2024_feb` (should be indeterminate, not a
+   confident not_material) and `unitedhealth_2024_q1` (should reach material).
+
+4. **Item 1.05 conditional rendering.** `render_all` emits a full
+   "Material Cybersecurity Incidents" Item 1.05 draft regardless of verdict
+   (`drafter.py:71-108`, unconditional render at line 104) — so an indeterminate
+   matter produces a self-contradictory filing. Gate the Item 1.05 body on
+   `verdict == "material"` or add a "NOT FOR FILING" guard header. See findings
+   §"Artifact A". **Validate:** the indeterminate cases (`clorox_2023`,
+   `caesars_2023`, `unitedhealth_2024_feb`).
+
+5. **Artifact placeholder bugs.** (a) Suppress the customer-exposure clause when
+   `customers_exposed == 0` — today it renders "approximately 0 of … (0.0%)"
+   (`item_105.md.j2:15`). (b) Stop the literal `[date]` marker leaking from
+   `memo.re` into the rendered memo (`render_context.py:542-544`); bind it to
+   `incident_date_long`. See findings §"Artifact B".
+
+## Polish (independent of calibration)
+
+- Rename `memo.from_` to `memo_from` or add a Pydantic alias so on-disk JSON
+  shows `from` not `from_`.
 - Display logic: render `P(material) >= 0.999` as `> 99.9%` instead of `100.0%`.
 - Add `--log-format json` flag for structured pipe-able output.
-- Operations-only rubric variant (`default.v1.ops`): reweight to better handle operational-disruption incidents with no PII breach and no regulatory fine. Clorox 2023 case (`incidents/scenario_b_clorox.json`) is the calibration anchor — currently scores 0.457 indeterminate on v1.0 because two of four quant sub-weights are structurally zero. Investigate: (a) conditionally suppress zero-valued quant sub-weights and renormalize; (b) introduce an explicit business-interruption-revenue-loss sub-weight; (c) keep v1.0 as default and add v1.ops as a flag-selectable variant.
