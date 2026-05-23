@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, UnitedHealth Group]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident (Change Healthcare), 2024-02-22 snapshot"
+    },
+    "incident": {
+      "entity_name": "UnitedHealth Group Incorporated",
+      "ticker": "UNH",
+      "annual_revenue_usd": 372000000000.0,
+      "net_income_usd": 22000000000.0,
+      "total_customer_count": 152000000,
+      "customers_exposed": 0,
+      "business_interruption_days": 1.0,
+      "incident_summary": "On 2024-02-21 a suspected nation-state-associated cyber threat actor (later identified as ALPHV/BlackCat) gained access to certain Change Healthcare information technology systems. Upon detection the Company isolated the affected systems. Scope, root cause, data-exfiltration extent, financial impact, and duration of disruption are all UNDETERMINED as of this 2024-02-22 snapshot; investigation is at its earliest stage. Quantitative loss, the number of individuals whose information may be affected, and the duration of any business interruption are not yet reasonably estimable.",
+      "incident_date": "2024-02-21"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "low",
+          "evidence_notes": "As of 2024-02-22 the incident is newly disclosed; media salience and brand impact are not yet established. Graded low pending investigation; confidence is low because facts are not yet developed.",
+          "confidence": "low"
+        },
+        "customer_vendor_relationships": {
+          "severity": "low",
+          "evidence_notes": "Change Healthcare clearinghouse disruption is emerging but downstream provider/pharmacy/payer impact is not yet characterized as of this snapshot. Graded low pending investigation; confidence low.",
+          "confidence": "low"
+        },
+        "competitiveness": {
+          "severity": "none",
+          "evidence_notes": "No competitive-position harm articulated or evidenced as of 2024-02-22. Graded none pending investigation; confidence low because the fact pattern is undeveloped.",
+          "confidence": "low"
+        },
+        "litigation_regulatory": {
+          "severity": "low",
+          "evidence_notes": "No litigation filed and no regulatory inquiry opened as of 2024-02-22; follow-on exposure not yet estimable. Graded low pending investigation; confidence low.",
+          "confidence": "low"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 5000000000.0,
+      "confidence": 1.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On February 21, 2024, UnitedHealth Group Incorporated identified a suspected nation-state associated cyber security threat actor had gained access to some of the Change Healthcare information technology systems. Immediately upon detection of this outside threat, the Company proactively isolated the impacted systems. The Company has not yet determined whether the incident is reasonably likely to materially impact the Company's financial condition or results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 100000000.0,
+      "max": 4000000000.0,
+      "confidence": 1.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "UnitedHealth / Change Healthcare 2024-02-22 SNAPSHOT A. Single realized event modeled as LEF = TEF x Vuln = 1.0. Loss magnitude is genuinely UNDETERMINED at this moment: per PERTEstimate.range_ratio/is_wide semantics in fair/pert.py, a wide PERT with min=0 (range_ratio = inf) is the schema's documented signal that the lower bound is unknown and that we cannot tell a small from a catastrophic outcome. confidence (PERT lambda) set to 1.0 (flattest) to reflect maximal input uncertainty. customers_exposed held at 0 because the number of affected individuals was not established on 2024-02-22 (the ~190M figure was disclosed far later). business_interruption_days = 1.0 because only ~1 day had elapsed since detection and the duration of disruption was not yet estimable. regulatory_exposure carried as a wide 0..$5B PERT, lambda 1.0, same undetermined treatment."
+  }
+}

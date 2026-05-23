@@ -1,0 +1,10 @@
+{
+  "incident_file": "prudential_2024.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K Item 1.05 filed Feb 13, 2024, expressly stating the incident was not reasonably likely to be material. Under the May 2024 Gerding guidance this arguably belonged under Item 8.01 rather than 1.05.",
+  "public_sources": [
+    "Prudential Financial, Inc., Form 8-K (Item 1.05), filed Feb 13, 2024 — incident 'not reasonably likely' to have a material impact.",
+    "Erik Gerding, 'Disclosure of Cybersecurity Incidents Determined To Be Material and Other Cybersecurity Incidents,' SEC Division of Corporation Finance (May 21, 2024) — voluntary cyber disclosures of non-material incidents should be made under Item 8.01, not Item 1.05."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. Limited-scope intrusion affecting administrative/user data plus some employee/contractor data (~36,000 individuals), no material operational disruption, no quantified material financial impact. Prudential itself characterized it as not reasonably likely to be material. This is the corpus's deliberate low-end calibration anchor: it confirms the engine's not_material band behaves correctly (composite well below 0.35) AND that it recommends the Item 8.01 voluntary-disclosure alternative — the v1.0 case that matches ground truth cleanly."
+}

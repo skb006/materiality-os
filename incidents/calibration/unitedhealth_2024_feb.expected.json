@@ -1,0 +1,10 @@
+{
+  "incident_file": "unitedhealth_2024_feb.json",
+  "expected_verdict": "indeterminate_pending_investigation",
+  "actual_filing": "Form 8-K Item 1.05 filed Feb 22, 2024 (within ~24 hours of discovery), stating the Company had 'not determined the incident is reasonably likely to materially impact' its financial condition or results.",
+  "public_sources": [
+    "UnitedHealth Group Inc., Form 8-K (Item 1.05), filed Feb 22, 2024.",
+    "Erik Gerding, 'Disclosure of Cybersecurity Incidents Determined To Be Material and Other Cybersecurity Incidents,' SEC Division of Corporation Finance (May 21, 2024) — the guidance responding to early-1.05 filings that hedged on materiality."
+  ],
+  "rationale": "Ground truth at this 2024-02-22 snapshot is INDETERMINATE_PENDING_INVESTIGATION. One day after discovery, scope, exfiltration extent, financial impact, and disruption duration were all genuinely unknown; the defensible determination was 'not yet determined,' which is the engine's indeterminate verdict — not an affirmative not_material. This snapshot is paired with unitedhealth_2024_q1.json to test whether the engine tracks an EVOLVING determination over time. It exposes structural problem #3 (mega-cap scale blindness): UNH's $372B revenue base collapses every ratio so hard that the engine returns a CONFIDENT not_material (composite ~0.23) for an incident whose impact was genuinely unestimable — over-confident in the wrong direction."
+}

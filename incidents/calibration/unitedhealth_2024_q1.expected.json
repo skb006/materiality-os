@@ -1,0 +1,11 @@
+{
+  "incident_file": "unitedhealth_2024_q1.json",
+  "expected_verdict": "material",
+  "actual_filing": "Materiality crystallized through 2024 quarterly disclosures following the Feb 22, 2024 Item 1.05 filing: Q1 (Apr 16, 2024) cumulative ~$0.74/share with FY estimate $1.15–$1.35/share; raised to ~$1.90–$2.05/share (~$2.5–$2.7B) by mid-year.",
+  "public_sources": [
+    "UnitedHealth Group Inc., Q1 2024 results (filed Apr 16, 2024) — cumulative net unfavorable impact ~$0.74/share; full-year estimate $1.15–$1.35/share.",
+    "UnitedHealth Group Inc., Q2 2024 results — full-year estimate raised to ~$1.90–$2.05/share.",
+    "Change Healthcare breach: ~190M individuals' PHI affected (largest U.S. healthcare data breach on record), disclosed later in 2024."
+  ],
+  "rationale": "Ground truth is MATERIAL. By the Q1 snapshot the incident was the largest publicly disclosed cyber loss in SEC filing history (~$2.5–$2.7B full-year impact), with nationwide pharmacy/claims/payment disruption, an HHS OCR investigation, and Senate hearings. Any reasonable reading is material. This snapshot, run against unitedhealth_2024_feb.json, tests evolving-determination tracking: v1.0 moves only from not_material (0.23) to indeterminate (~0.50) and never reaches material, because the $372B revenue denominator (problem #3) keeps even an ~$870M Q1 loss at ~0.24% of revenue."
+}

@@ -1,0 +1,11 @@
+{
+  "incident_file": "caesars_2023.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K Item 8.01 (voluntary 'Other Events') filed Sept 14, 2023. Caesars did not file under Item 1.05 and did not treat the incident as material.",
+  "public_sources": [
+    "Caesars Entertainment, Inc., Form 8-K (Item 8.01), filed Sept 14, 2023 — loyalty-program database (incl. driver's license / SSN for many members) exfiltrated; customer-facing operations not materially impacted.",
+    "Caesars Entertainment, Inc., Form 10-Q for the quarter ended Sept 30, 2023.",
+    "Widely reported: ~$15M paid against an ~$30M extortion demand; same ALPHV/Scattered Spider actor as the contemporaneous MGM incident."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL, with the caveat that this is the corpus's closest-to-borderline case. ~$30M total impact on ~$11.5B annual revenue (~0.26%) is quantitatively immaterial, operations stayed up, and Caesars filed voluntarily under Item 8.01 — i.e., the company did not treat it as material. The PII exfiltration and class-action exposure give it real qualitative weight, so the v1.0 engine's INDETERMINATE result is defensible; but measured against the company's actual not-material posture it is a miss. Designed as the severity-contrast pair to mgm_2023.json (same attacker, far larger MGM impact): together they probe whether the engine discriminates by severity or flattens distinct incidents into the same indeterminate band (problem #1)."
+}

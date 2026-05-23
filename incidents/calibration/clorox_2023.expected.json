@@ -1,0 +1,12 @@
+{
+  "incident_file": "clorox_2023.json",
+  "expected_verdict": "material",
+  "actual_filing": "Form 8-K Item 8.01 filed Aug 14, 2023; amended Sept 18, 2023 to disclose that the incident was expected to have a material impact on Q1 FY24 results.",
+  "public_sources": [
+    "The Clorox Company, Form 8-K (Item 8.01), filed Aug 14, 2023.",
+    "The Clorox Company, Form 8-K (Item 8.01, amended), filed Sept 18, 2023 — impact now expected to be material on Q1 FY24 financial results.",
+    "The Clorox Company, Form 10-Q for the quarter ended Sept 30, 2023 — net sales down ~20% YoY (~18% organic), Health & Wellness segment net sales down ~23%, attributed to the incident on the earnings call.",
+    "The Clorox Company, Form 10-Q (Feb 2024) — ~$49M in direct incremental incident costs (consulting, forensics, IT recovery, legal)."
+  ],
+  "rationale": "Ground truth is MATERIAL. Clorox itself amended its disclosure to state the incident was expected to be material, then reported a ~20% quarterly net-sales decline and ~$49M in direct costs directly attributed to the attack. Although the original Aug 2023 filing predated the Item 1.05 rule (effective Dec 18, 2023) and was made under Item 8.01, the substantive materiality determination — which is what the engine evaluates — resolved clearly to material. This is the corpus's anchor case: a clearly-material operational/supply-chain incident with no consumer-PII breach and no regulatory fine, exactly the fact pattern the v1.0 quantitative rubric mis-handles (see docs/CALIBRATION_v1.0_FINDINGS.md, structural problem #1)."
+}

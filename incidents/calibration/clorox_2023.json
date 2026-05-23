@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, The Clorox Company]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, [date]"
+    },
+    "incident": {
+      "entity_name": "The Clorox Company",
+      "ticker": "CLX",
+      "annual_revenue_usd": 7400000000.0,
+      "net_income_usd": 700000000.0,
+      "total_customer_count": 10000,
+      "customers_exposed": 0,
+      "business_interruption_days": 42.0,
+      "incident_summary": "Unauthorized activity identified on Company IT systems on 2023-08-11; the Company took certain systems offline and reverted to manual / workaround order-processing procedures across distribution and manufacturing, causing widescale product-availability disruption to major retail customers for roughly six weeks. No evidence of unauthorized acquisition of consumer personal information; the impact was operational / supply-chain rather than a data exfiltration. Operations normalized into late September 2023 with a multi-quarter revenue recovery.",
+      "incident_date": "2023-08-11"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Extensive national press coverage (CFO Dive, Cybersecurity Dive, Bitdefender, Netizen); CEO Linda Rendle made multiple public statements; ~20% Q1 FY24 revenue decline directly attributed to the incident on earnings calls.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Widescale retail distribution disruption documented; manual order processing replaced automated systems for roughly six weeks; significant product unavailability across major SKUs (Clorox bleach, Pine-Sol, Fresh Step).",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Competitors (Procter & Gamble, Henkel) gained shelf space during the disruption; market-share loss noted in Clorox Q1 FY24 earnings-call commentary; recovery acknowledged as a multi-quarter effort.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "moderate",
+          "evidence_notes": "Shareholder class actions filed in 2023; no SEC enforcement action; no formal regulatory fine; HHS / state-AG involvement not material at incident time.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On August 11, 2023, the Company identified unauthorized activity on some of its information technology systems. Upon detection, the Company began taking steps to respond to and remediate the incident, including taking certain systems offline. The incident has caused, and is expected to continue to cause, disruption to portions of the Company's business operations; the Company has implemented workarounds, including manual ordering and processing procedures, to continue servicing its customers. Based on its investigation to date, the Company has no indication that the unauthorized activity involved the acquisition of consumer personal information."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 35000000.0,
+      "most_likely": 49000000.0,
+      "max": 200000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Clorox August 2023 8-K incident — single realized event modeled as LEF = TEF × Vuln = 1.0 (both degenerate at 1.0). Loss magnitude (min $35M direct disclosed costs / most-likely $49M disclosed direct incremental costs per the Feb 2024 10-Q / max $200M incorporating revenue-decline impact) carried in primary_loss_magnitude; secondary_loss_magnitude held at 0 because regulatory and litigation exposure are captured separately (regulatory_exposure PERT + the qualitative litigation_regulatory factor)."
+  }
+}

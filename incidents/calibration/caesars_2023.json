@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Caesars Entertainment, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, [date]"
+    },
+    "incident": {
+      "entity_name": "Caesars Entertainment, Inc.",
+      "ticker": "CZR",
+      "annual_revenue_usd": 11500000000.0,
+      "net_income_usd": 800000000.0,
+      "total_customer_count": 65000000,
+      "customers_exposed": 41000000,
+      "business_interruption_days": 3.0,
+      "incident_summary": "Social-engineering intrusion attributed to the ALPHV/BlackCat-affiliated 'Scattered Spider' threat actor; suspicious activity identified on or about 2023-09-07. The attacker obtained a copy of the Caesars Rewards loyalty-program database, which includes driver's license numbers and/or Social Security numbers for a significant number of members. The Company paid approximately $15M of an approximately $30M extortion demand to obtain assurances the stolen data would be deleted. Customer-facing operations remained largely running with only minimal disruption (unlike the contemporaneous MGM Resorts incident by the same actor). The Company voluntarily disclosed the incident via a Form 8-K under Item 8.01 on 2023-09-14.",
+      "incident_date": "2023-09-07"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "moderate",
+          "evidence_notes": "National press coverage of the loyalty-database exfiltration and ransom payment, but largely overshadowed in coverage by the contemporaneous MGM Resorts outage by the same threat actor; Caesars' decision to pay drew commentary but limited sustained brand damage given continuity of operations.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "moderate",
+          "evidence_notes": "Loyalty-program members' driver's license / SSN exposed, triggering breach notifications and credit-monitoring offers across a large member base; operational continuity limited direct vendor/contract disruption relative to a full outage.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "Exfiltrated data was consumer PII rather than competitive pricing or roadmap material; no documented competitor benefited and gaming-market position was not materially affected.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "Multiple consumer class actions filed within weeks of disclosure over the loyalty-database exfiltration; state-AG breach-notification obligations triggered across many states given driver's license / SSN exposure; FTC and securities scrutiny plausible.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On September 7, 2023, the Company identified suspicious activity in its information technology network resulting from a social engineering attack on an outsourced IT support vendor used by the Company. The Company has determined that the unauthorized actor acquired a copy of, among other data, the Company's loyalty program database, which includes driver's license numbers and/or social security numbers for a significant number of members of the program. The Company has taken steps to ensure that the stolen data is deleted by the unauthorized actor, although the Company cannot guarantee this result. The Company has incurred, and may continue to incur, certain expenses related to this attack, including expenses to respond to, remediate and investigate this matter. To date, the Company's customer-facing operations have not been materially impacted as a result of this incident."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 20000000.0,
+      "most_likely": 30000000.0,
+      "max": 50000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Caesars Entertainment September 2023 incident — single realized event modeled as LEF = TEF x Vuln = 1.0 (both degenerate at 1.0), mirroring the Clorox single-realized-event mapping. primary_loss_magnitude carries the disclosed total impact band: most-likely ~$30M (the approximate extortion demand; Caesars paid ~$15M of it, with the remainder absorbed by response/remediation/investigation costs), min ~$20M and max ~$50M to span the realized ransom payment plus incident-response and notification/credit-monitoring costs. secondary_loss_magnitude held at 0 because regulatory and litigation exposure are captured separately (regulatory_exposure PERT held at 0 — no fine assessed at incident time — and the litigation_regulatory qualitative factor). All PERT confidence (lambda) = 4.0, classical Beta-PERT, matching the Clorox fixture."
+  }
+}

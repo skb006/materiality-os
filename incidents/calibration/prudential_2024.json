@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Prudential Financial, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, 2024-02-04"
+    },
+    "incident": {
+      "entity_name": "Prudential Financial, Inc.",
+      "ticker": "PRU",
+      "annual_revenue_usd": 50000000000.0,
+      "net_income_usd": 2500000000.0,
+      "total_customer_count": 50000000,
+      "customers_exposed": 36000,
+      "business_interruption_days": 1.0,
+      "incident_summary": "On 2024-02-04 the Company detected unauthorized access to a portion of its administrative/user systems; the intrusion was identified the following day and contained with limited scope. A threat actor (the ALPHV/BlackCat ransomware group) subsequently claimed responsibility. The unauthorized actor accessed certain administrative/user records and a limited set of employee and contractor data; later notifications identified roughly 36,000 affected individuals. There was no material operational disruption to the Company's business and no material financial impact identified. The Company filed under Item 1.05 of Form 8-K on 2024-02-13 while expressly stating the incident was not reasonably likely to be material.",
+      "incident_date": "2024-02-04"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "low",
+          "evidence_notes": "Limited press coverage relative to the Company's mega-cap profile; incident disclosed promptly and the Company publicly characterized it as not reasonably likely to be material; no sustained brand or investor-relations impact documented.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "low",
+          "evidence_notes": "Limited scope affecting administrative/user data plus some employee and contractor data (~36,000 individuals); no contract terminations, repricing, or churn-driven revenue impact documented; core customer-facing operations unaffected.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "No exfiltration of pricing, product-roadmap, or trade-secret data identified; no competitor gained position from the incident; no documented loss of competitive standing.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "moderate",
+          "evidence_notes": "Follow-on consumer class-action activity emerged after breach notifications; no SEC enforcement action and no formal regulatory fine at incident time; state-AG breach-notification obligations triggered for the ~36,000 affected individuals.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On February 4, 2024, Prudential Financial, Inc. (the \"Company\") detected that an unauthorized third party had gained access to certain of the Company's systems. The Company began responding to and investigating the incident, including engaging cybersecurity experts and notifying law enforcement, and took steps to contain the activity. Based on its investigation to date, the unauthorized actor accessed certain administrative and user data, along with a limited amount of Company employee and contractor data. As of the date of this filing, the incident has not had, and the Company does not believe that the incident is reasonably likely to have, a material impact on the Company's operations or financial condition. The Company continues to investigate the scope of the incident and to assess its impact."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 2000000.0,
+      "most_likely": 5000000.0,
+      "max": 15000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Prudential Financial February 2024 8-K (Item 1.05) incident — single realized event modeled as LEF = TEF x Vuln = 1.0 (both degenerate at 1.0, mirroring Clorox). Loss magnitude carried in primary_loss_magnitude: most-likely ~$5M reflecting the Company's disclosure that no material financial impact was identified and the limited scope (~36,000 individuals); min $2M / max $15M bracket the lowest defensible direct incident-response/notification cost range for a contained intrusion of this scope. secondary_loss_magnitude held at 0 because regulatory and litigation exposure are captured separately (regulatory_exposure PERT held at 0 per the Company's no-material-impact position + the qualitative litigation_regulatory factor graded moderate)."
+  }
+}

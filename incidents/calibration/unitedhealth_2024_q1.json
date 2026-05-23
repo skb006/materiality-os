@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, UnitedHealth Group]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident (Change Healthcare), 2024-04-16 Q1 snapshot"
+    },
+    "incident": {
+      "entity_name": "UnitedHealth Group Incorporated",
+      "ticker": "UNH",
+      "annual_revenue_usd": 372000000000.0,
+      "net_income_usd": 22000000000.0,
+      "total_customer_count": 152000000,
+      "customers_exposed": 0,
+      "business_interruption_days": 30.0,
+      "incident_summary": "On 2024-02-21 the ALPHV/BlackCat threat actor accessed Change Healthcare systems, forcing the Company to take the nation's largest medical claims clearinghouse offline. As of the 2024-04-16 Q1 earnings disclosure, the Company quantified a cumulative net unfavorable impact of $0.74 per share and estimated a full-year impact of $1.15-$1.35 per share, with Q1 direct response and business-disruption costs in the area of $870M. The disruption caused nationwide pharmacy, claims-processing, and provider-payment failures lasting roughly a month. HHS OCR opened an investigation and Senate hearings were convened.",
+      "incident_date": "2024-02-21"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Sustained national press coverage of a nationwide healthcare-payments outage; CEO Andrew Witty publicly accountable and called to testify; brand and ESG/governance scrutiny elevated across providers, pharmacies, and patients.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Change Healthcare processes a large share of U.S. medical claims; the outage broke provider payments and pharmacy claims nationwide, forcing UnitedHealth to advance billions in provider funding and triggering widespread contract and trust strain across customers and partners.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Providers and clearinghouse customers began evaluating alternative routing and backup clearinghouses during the outage, creating some competitive switching risk, though Change Healthcare's market position remained largely intact. Graded low-to-moderate.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "HHS Office for Civil Rights opened a formal investigation; Senate Finance Committee hearings convened with CEO testimony; multiple class actions and provider suits anticipated/filed. Follow-on litigation and regulatory exposure is substantial and compounding.",
+          "confidence": "high"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 250000000.0,
+      "max": 1500000000.0,
+      "confidence": 2.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On February 21, 2024, the Company identified that a cyber threat actor (ALPHV/BlackCat) had gained access to Change Healthcare's information technology systems, and the Company took the affected systems offline. As reported with first-quarter results on April 16, 2024, the incident has caused, and is expected to continue to cause, material disruption to the Company's business operations and financial results, including a cumulative net unfavorable per-share impact of $0.74 in the quarter and an estimated full-year impact of $1.15 to $1.35 per share."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 600000000.0,
+      "most_likely": 870000000.0,
+      "max": 1200000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "UnitedHealth / Change Healthcare 2024-04-16 Q1 SNAPSHOT B. Single realized event modeled as LEF = TEF x Vuln = 1.0. primary_loss_magnitude centered on the ~$870M Q1 operations impact disclosed at Q1 earnings (min $600M / most-likely $870M / max $1.2B), lambda 4.0 because this is now a disclosed, reasonably-estimable figure rather than an unknown. secondary_loss_magnitude held at 0 because regulatory exposure is captured in regulatory_exposure PERT and litigation in the litigation_regulatory qualitative factor (avoids double counting, matching the Clorox template convention). regulatory_exposure carried as 0 / $250M / $1.5B (HHS OCR + multistate exposure), lambda 2.0."
+  }
+}

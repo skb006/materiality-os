@@ -1,0 +1,11 @@
+{
+  "incident_file": "mgm_2023.json",
+  "expected_verdict": "material",
+  "actual_filing": "Form 8-K Item 7.01 (Regulation FD) filed Sept 12, 2023; Item 7.01 financial-impact update filed Oct 5, 2023. MGM did not file under Item 1.05 (the rule was not yet effective).",
+  "public_sources": [
+    "MGM Resorts International, Form 8-K (Item 7.01), filed Sept 12, 2023.",
+    "MGM Resorts International, Form 8-K (Item 7.01), filed Oct 5, 2023 — ~$100M negative impact to Q3 2023 Adjusted Property EBITDAR plus <$10M one-time expenses; PII exfiltration for customers who transacted prior to March 2019.",
+    "MGM Resorts International, Form 10-Q for the quarter ended Sept 30, 2023."
+  ],
+  "rationale": "Ground truth is MATERIAL. The disclosed ~$100M EBITDAR impact is ~2.5% of a single quarter's ~$4.0B consolidated net revenue — comfortably above any reasonable quantitative materiality threshold under SAB-99 — and the incident took all 28 properties' core systems offline for roughly two weeks with PII exfiltration (name, DOB, driver's license, SSN for some). MGM's choice to disclose voluntarily under Item 7.01 rather than Item 1.05 does not change the underlying materiality of the event; it is the exact 'should this have been 1.05?' question the engine is meant to surface. This case exposes structural problem #2 (period-mismatched denominator): the engine divides the quarter-sized loss by ANNUAL revenue, diluting 2.5%-of-a-quarter to ~0.7%-of-a-year."
+}
