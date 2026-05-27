@@ -58,9 +58,18 @@ def render_memo(context: RenderContext) -> str:
 
 
 def render_item_105(context: RenderContext) -> str:
-    """Render the 8-K Item 1.05 public-filing draft (the single
-    template; conditional blocks gate variant language)."""
-    return _render("item_105.md.j2", context)
+    """Render the 8-K Item 1.05 public-filing draft.
+
+    Filing an Item 1.05 is itself the materiality assertion, so the full
+    "Material Cybersecurity Incidents" body is rendered ONLY when the verdict
+    is 'material'. For any other verdict the draft would be self-contradictory
+    (a materiality caption over an analysis that did not find materiality), so
+    we render a "NOT FOR FILING" guard instead — see v1.1 findings, Artifact A.
+    The decision is taken from the frozen ``context.verdict`` so re-rendering
+    from a stored context (round-trip / audit) is byte-identical."""
+    if context.verdict == "material":
+        return _render("item_105.md.j2", context)
+    return _render("item_105_not_for_filing.md.j2", context)
 
 
 def render_item_801(context: RenderContext) -> str:

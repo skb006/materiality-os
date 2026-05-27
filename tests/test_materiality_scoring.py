@@ -40,9 +40,10 @@ def test_severity_scores_is_frozen() -> None:
 
 # --- Thresholds -----------------------------------------------------------
 def test_thresholds_defaults() -> None:
+    # v1.1 calibrated cutpoints (see Thresholds docstring + calibration corpus).
     t = Thresholds()
-    assert t.material == 0.65
-    assert t.not_material == 0.35
+    assert t.material == 0.57
+    assert t.not_material == 0.25
 
 
 def test_thresholds_rejects_inverted_ordering() -> None:
@@ -216,7 +217,8 @@ def test_score_business_interruption_days_rejects_negative() -> None:
 
 # --- Default constants ----------------------------------------------------
 def test_default_constants_match_components() -> None:
-    assert DEFAULT_THRESHOLDS.material == 0.65
-    assert DEFAULT_THRESHOLDS.not_material == 0.35
+    # v1.1 calibrated cutpoints; blend stays co-equal (Gerding 2024).
+    assert DEFAULT_THRESHOLDS.material == 0.57
+    assert DEFAULT_THRESHOLDS.not_material == 0.25
     assert DEFAULT_RUBRIC_CONFIG.w_q == 0.5
     assert DEFAULT_RUBRIC_CONFIG.w_l == 0.5

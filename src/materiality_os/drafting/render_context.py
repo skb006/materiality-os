@@ -211,7 +211,7 @@ _GERDING_DISPLAY_LABELS: "MappingProxyType[GerdingFactor, str]" = MappingProxyTy
 })
 
 _QUANT_DISPLAY_LABELS: "MappingProxyType[str, str]" = MappingProxyType({
-    "ale_vs_revenue": "ALE vs. annual revenue",
+    "ale_vs_revenue": "ALE vs. period revenue",
     "regulatory_fine_exposure": "Regulatory fine exposure",
     "customer_count_exposed": "Customer count exposed",
     "business_interruption_days": "Business-interruption days",
@@ -345,7 +345,7 @@ def _build_per_factor_rows(
     # rubric order).
     quant_scores: dict[str, float] = {
         "ale_vs_revenue": float(
-            score_ale_vs_revenue(ale, incident.annual_revenue_usd)
+            score_ale_vs_revenue(ale, incident.assessment_period_revenue_usd)
         ),
         "regulatory_fine_exposure": float(
             score_regulatory_fine(
@@ -407,11 +407,16 @@ def _quant_reasoning_blurb(
 ) -> str:
     incident = inputs.incident
     if name == "ale_vs_revenue":
-        ratio = determination.fair_ale / incident.annual_revenue_usd
+        period_revenue = incident.assessment_period_revenue_usd
+        ratio = determination.fair_ale / period_revenue
+        months = incident.loss_assessment_period_months
+        period_phrase = {3: "quarterly", 6: "half-year", 12: "annual"}.get(
+            months, f"{months}-month"
+        )
         return (
             f"ALE of {_format_dollars_rounded(determination.fair_ale)} "
-            f"against revenue of "
-            f"{_format_dollars_rounded(incident.annual_revenue_usd)} "
+            f"against {period_phrase} revenue of "
+            f"{_format_dollars_rounded(period_revenue)} "
             f"= {ratio:.1%}. Score curve places this at {score:.2f}."
         )
     if name == "regulatory_fine_exposure":
@@ -541,7 +546,13 @@ def build_render_context(
     # field is omitted; populated per matter when the fixture supplies it.
     memo_to_val = inputs.memo.to
     memo_from_val = inputs.memo.from_
-    memo_re_val = inputs.memo.re
+    # Resolve the partner-style lowercase [date] fill marker in the memo
+    # subject to the incident date so it never leaks into the rendered memo
+    # (v1.1 findings #5b). The loud uppercase [TO BE CONFIRMED] tags are
+    # intentional placeholders and are left untouched.
+    memo_re_val = inputs.memo.re.replace(
+        "[date]", _format_date_long(incident.incident_date)
+    )
 
     return RenderContext(
         # Identity / dates

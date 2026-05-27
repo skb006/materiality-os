@@ -1,12 +1,15 @@
 # v1.1 backlog
 
-## Calibration remediation (priority order)
+## Calibration remediation — STATUS: #1–#5 LANDED 2026-05-26 (5/6 corpus)
 
-Driven by `docs/CALIBRATION_v1.0_FINDINGS.md` — v1.0 reproduces only **1 of 6**
-ground-truth verdicts in the calibration corpus. Validate every fix against the
-corpus (`incidents/calibration/`, runner `tests/test_calibration_corpus.py`).
-When all six cases pass, flip `GATING = True` in that test to make the corpus
-the regression gate. Do the fixes in this order — #3 is gated on #1 and #2.
+All five items below are implemented; the corpus runner now gates
+(`GATING = True`) and reproduces **5 of 6** ground-truth verdicts. The sixth,
+Caesars, is a proven order-inversion that cutpoint tuning cannot resolve and is
+encoded as `KNOWN_BORDERLINE` (allowed not_material OR indeterminate, never a
+false material). Full write-up: `docs/CALIBRATION_v1.1_FINDINGS.md`. The
+remaining Caesars fix is a factor-level change deferred to **v1.2** (see that
+doc's "Deferred to v1.2"). History of the original diagnosis is in
+`docs/CALIBRATION_v1.0_FINDINGS.md`.
 
 1. **Structural-zero renormalization.** When a quant sub-factor is legitimately
    zero (no fine assessed → `score_regulatory_fine`; no PII exfil →

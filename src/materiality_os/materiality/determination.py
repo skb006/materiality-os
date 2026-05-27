@@ -49,6 +49,51 @@ Verdict = Literal[
 
 
 # ---------------------------------------------------------------------------
+# Structural applicability of quant sub-factors (v1.1 calibration fix #1)
+# ---------------------------------------------------------------------------
+def applicable_quant_weights(inputs: MaterialityInputs) -> dict[str, float]:
+    """Return the quant sub-weights with structurally-inapplicable factors
+    suppressed and the remainder renormalized to sum 1.0.
+
+    A quant factor is *structurally inapplicable* when the fact pattern makes
+    its input identically zero — not merely small — so that scoring it would
+    blend a meaningless 0 into the subscore at full weight:
+
+      - ``regulatory_fine_exposure`` when no fine is modeled at all, i.e. the
+        ``regulatory_exposure`` PERT is identically zero (``max == 0`` forces
+        ``min == most_likely == max == 0`` given the schema's ordering). This
+        is counsel's documented "no current fine view" position, not a small
+        fine — a small-but-nonzero fine (any ``max > 0``) stays applicable.
+      - ``customer_count_exposed`` when no customer data was exposed
+        (``customers_exposed == 0``) — the modal operational / supply-chain
+        fact pattern (e.g. Clorox).
+
+    ``ale_vs_revenue`` and ``business_interruption_days`` are never suppressed:
+    revenue is always positive, and a zero-day interruption is a real measured
+    fact (no downtime) rather than a dimension counsel declined to assess.
+
+    v1.0 blended the structural zeros in at full weight, silently capping the
+    quant subscore — for an operational incident with no PII and no fine the
+    combined ``0.25 + 0.20 = 0.45`` of quant weight was pinned to 0, holding
+    the quant subscore at ~0.55 no matter how severe the actual harm.
+    Suppress-and-renormalize keeps the quant subscore a weighted mean over the
+    factors that actually bear on the matter. See
+    ``docs/CALIBRATION_v1.0_FINDINGS.md`` §"Structural problem #1".
+    """
+    applicable = dict(QUANT_WEIGHTS)
+    if inputs.regulatory_exposure.max <= 0.0:
+        applicable.pop("regulatory_fine_exposure", None)
+    if inputs.incident.customers_exposed == 0:
+        applicable.pop("customer_count_exposed", None)
+    total = sum(applicable.values())
+    # ale_vs_revenue + business_interruption_days are never dropped, so total
+    # is always >= 0.55; the guard is belt-and-suspenders.
+    if total <= 0.0:  # pragma: no cover - structurally unreachable
+        return dict(QUANT_WEIGHTS)
+    return {name: w / total for name, w in applicable.items()}
+
+
+# ---------------------------------------------------------------------------
 # Output Pydantic models
 # ---------------------------------------------------------------------------
 class MaterialityScore(BaseModel):
@@ -168,8 +213,13 @@ def score_materiality(
     quant_arrays = _build_quant_component_arrays(loss, n, inputs)
     qual_scores = _build_qual_factor_scores(inputs.qualitative.factors)
 
+    # Structurally-inapplicable quant factors (no fine modeled, no PII
+    # exposed) are suppressed and the remaining weights renormalized, rather
+    # than blended in as full-weight zeros — see applicable_quant_weights.
+    quant_weights = applicable_quant_weights(inputs)
+
     # --- Baseline composite ------------------------------------------------
-    quant_per_iter = _quant_per_iter(quant_arrays, QUANT_WEIGHTS)
+    quant_per_iter = _quant_per_iter(quant_arrays, quant_weights)
     qual_subscore_val = _qual_subscore(qual_scores, QUAL_WEIGHTS)
     composite_per_iter = (
         rubric_config.w_q * quant_per_iter
@@ -201,6 +251,7 @@ def score_materiality(
         baseline_composite=composite,
         baseline_verdict=verdict,
         quant_arrays=quant_arrays,
+        quant_weights=quant_weights,
         qual_scores=qual_scores,
         rubric_config=rubric_config,
         thresholds=thresholds,
@@ -250,8 +301,11 @@ def _build_quant_component_arrays(
     fines vary per iter."""
     incident = inputs.incident
 
+    # Denominator is the assessment-period revenue (default: one quarter),
+    # not annual revenue — a disclosed cyber loss lands in the income-
+    # statement period it impacts. See IncidentContext and findings #2.
     s_ale_rev = np.asarray(
-        score_ale_vs_revenue(loss, incident.annual_revenue_usd)
+        score_ale_vs_revenue(loss, incident.assessment_period_revenue_usd)
     )
 
     # Regulatory fine: MC-propagated via PERT sampling. We seed off
@@ -380,24 +434,29 @@ def _weight_sensitivity_sweep(
     baseline_composite: float,
     baseline_verdict: Verdict,
     quant_arrays: dict[str, np.ndarray],
+    quant_weights: dict[str, float],
     qual_scores: dict[GerdingFactor, float],
     rubric_config: RubricConfig,
     thresholds: Thresholds,
 ) -> list[WeightSensitivityRow]:
-    """16 rows: 8 sub-weights × ±20%. Each row reports the perturbed
-    composite (recomputed from cached per-component arrays — no new MC
-    run) and whether the verdict would flip under that single-weight
-    perturbation. Within-group renormalization preserves sum-to-1.0
-    so the perturbed rubric remains interpretable."""
+    """Sweep each *applicable* sub-weight ±20% and report whether the
+    verdict would flip. Rows = 2 × (applicable quant weights + 4 qual
+    weights): the full-rubric matter yields the canonical 16 rows
+    (4 quant + 4 qual)×±20%, while a matter with a structurally-suppressed
+    quant factor (no fine / no PII — see applicable_quant_weights) sweeps
+    only the factors that bear on it. Each row recomputes the composite
+    from cached per-component arrays (no new MC run); within-group
+    renormalization preserves sum-to-1.0 so the perturbed rubric stays
+    interpretable."""
     rows: list[WeightSensitivityRow] = []
-    base_quant_weights = dict(QUANT_WEIGHTS)
+    base_quant_weights = dict(quant_weights)
     base_qual_weights = dict(QUAL_WEIGHTS)
 
     for sign_factor, direction_label in (
         (1.0 + _SENSITIVITY_PERTURBATION, f"+{int(_SENSITIVITY_PERTURBATION*100)}%"),
         (1.0 - _SENSITIVITY_PERTURBATION, f"-{int(_SENSITIVITY_PERTURBATION*100)}%"),
     ):
-        for name in QUANT_WEIGHTS:
+        for name in base_quant_weights:
             pw = _renormalize(base_quant_weights, name, sign_factor)
             quant_per_iter = _quant_per_iter(quant_arrays, pw)
             qual_subscore_val = _qual_subscore(qual_scores, base_qual_weights)

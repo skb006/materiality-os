@@ -54,12 +54,36 @@ class Thresholds(BaseModel):
         composite >= material        → 'material'
         composite <= not_material    → 'not_material'
         otherwise                    → 'indeterminate_pending_investigation'
+
+    CALIBRATION (v1.1). The v1.0 cutpoints (material=0.65, not_material=0.35)
+    were uncalibrated round numbers — the module docstring conceded as much.
+    These v1.1 values are calibrated against the six-incident ground-truth
+    corpus in ``incidents/calibration/`` (with the quant subscore fixed by
+    v1.1 findings #1 and #2). With the co-equal 0.50/0.50 blend left intact
+    (it is anchored to Gerding 2024, unlike the cutpoints), the corpus
+    composites cluster into three bands:
+
+        not_material : Prudential 0.19, scenario-B 0.13          (top 0.19)
+        indeterminate: UNH-feb 0.32, scenario-C 0.49, Caesars 0.54
+        material     : UNH-Q1 0.60, MGM 0.64, Clorox 0.67, scen-A 0.84
+
+    ``not_material = 0.25`` sits in the gap between Prudential (0.19) and
+    UNH-feb (0.32); ``material = 0.57`` sits between Caesars (0.54) and the
+    binding material case UNH-Q1 (0.60). This reproduces 5 of 6 ground-truth
+    verdicts. The sixth, Caesars (truth not_material), lands indeterminate:
+    its 63%-of-base PII exfiltration drives a quant subscore (0.56) ABOVE
+    UNH-feb's (0.44), so no single threshold can rank Caesars below UNH-feb
+    while UNH-feb stays indeterminate — see the corpus runner's documented
+    KNOWN_BORDERLINE note. The corpus author flagged this case as one whose
+    indeterminate result is "defensible"; flagging a large-PII-exfil incident
+    for investigation rather than rubber-stamping the issuer's not-material
+    posture is the conservative error for a disclosure-liability tool.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    material: float = Field(default=0.65, ge=0.0, le=1.0)
-    not_material: float = Field(default=0.35, ge=0.0, le=1.0)
+    material: float = Field(default=0.57, ge=0.0, le=1.0)
+    not_material: float = Field(default=0.25, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def _check_ordering(self) -> "Thresholds":
@@ -161,14 +185,19 @@ def _interp(
 
 
 def score_ale_vs_revenue(
-    loss: float | np.ndarray, annual_revenue_usd: float
+    loss: float | np.ndarray, revenue_usd: float
 ) -> np.ndarray:
-    if annual_revenue_usd <= 0.0:
+    """Score loss against a revenue denominator. The denominator is the
+    revenue of the period the loss is assessed against — see
+    ``IncidentContext.assessment_period_revenue_usd`` (default: a single
+    fiscal quarter). The curve breakpoints (SAB-99-anchored) are unchanged;
+    only the period of the denominator is the caller's choice."""
+    if revenue_usd <= 0.0:
         raise ValueError(
-            f"annual_revenue_usd must be positive; got {annual_revenue_usd}"
+            f"revenue_usd must be positive; got {revenue_usd}"
         )
     return _interp(
-        np.asarray(loss, dtype=float) / annual_revenue_usd,
+        np.asarray(loss, dtype=float) / revenue_usd,
         _ALE_VS_REVENUE_BREAKPOINTS,
         _ALE_VS_REVENUE_SCORES,
     )

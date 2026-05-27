@@ -90,7 +90,7 @@ def test_per_factor_table_contains_all_four_quant_labels(
         scenario_a_fair_result,
     )
     for label in (
-        "ALE vs. annual revenue",
+        "ALE vs. period revenue",
         "Regulatory fine exposure",
         "Customer count exposed",
         "Business-interruption days",

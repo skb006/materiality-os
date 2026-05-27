@@ -151,6 +151,22 @@ class IncidentContext(BaseModel):
         "Fractional values (e.g., 0.5 for 12 hours) accepted; rounded to "
         "the curve breakpoint inside scoring.score_business_interruption_days.",
     )
+    loss_assessment_period_months: int = Field(
+        default=3,
+        ge=1,
+        le=12,
+        description="Months of revenue the disclosed loss is assessed "
+        "against in the ale_vs_revenue quant factor. A disclosed cyber loss "
+        "is a discrete item that lands in the income-statement period it "
+        "impacts; SAB-99's quantitative reference point is applied against "
+        "THAT period, not a full year. Defaults to 3 — a single fiscal "
+        "quarter, the modal disclosure window for a one-time cyber event "
+        "(e.g. MGM's ~$100M Q3 EBITDAR impact). Set to 12 for a loss counsel "
+        "expressly characterizes as a full-year impact, or to the relevant "
+        "multi-quarter horizon. v1.0 implicitly used 12 (annual), diluting a "
+        "quarter-sized shock ~4x below the SAB-99 anchor — see "
+        "docs/CALIBRATION_v1.0_FINDINGS.md structural problem #2.",
+    )
     incident_summary: str = Field(
         min_length=20,
         description="One-paragraph factual summary; surfaces verbatim in "
@@ -186,6 +202,17 @@ class IncidentContext(BaseModel):
         immutable on a frozen IncidentContext."""
         prefix = self.ticker.upper()[:3].ljust(3, "X")
         return f"{prefix}-{self.incident_date.isoformat()}"
+
+    @property
+    def assessment_period_revenue_usd(self) -> float:
+        """Revenue over the loss-assessment period — the denominator for the
+        ale_vs_revenue quant factor. ``annual_revenue_usd`` scaled by
+        ``loss_assessment_period_months / 12`` (default 3 → one quarter).
+
+        A plain property rather than a ``computed_field`` so it stays a
+        derived convenience and does not alter the serialized IncidentContext
+        shape. See ``loss_assessment_period_months`` for the rationale."""
+        return self.annual_revenue_usd * self.loss_assessment_period_months / 12.0
 
 
 class MemoMetadata(BaseModel):

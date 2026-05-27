@@ -22,6 +22,12 @@ INVESTIGATION_PHRASE: str = "investigation into the Incident remains ongoing"
 REGULATOR_PHRASE: str = "applicable regulatory authorities"
 LOW_CONFIDENCE_CALLOUT_HEADER: str = "Aggregate qualitative confidence: low"
 
+# v1.1 findings #4: Item 1.05 renders its materiality-asserting body only for a
+# 'material' verdict; any other verdict yields a NOT-FOR-FILING guard instead.
+NOT_FOR_FILING_HEADER: str = "NOT FOR FILING"
+# Distinctive to the material filing body's title line; absent from the guard.
+ITEM_105_MATERIAL_BODY_TITLE: str = "Material Cybersecurity Incidents"
+
 
 def _render_item_105(inputs, fair) -> str:
     det = score_materiality(inputs, fair)
@@ -80,6 +86,36 @@ def test_scenario_c_item_105_omits_regulator_block(
     no regulator-engagement block."""
     out = _render_item_105(scenario_c_inputs, scenario_c_fair_result)
     assert REGULATOR_PHRASE not in out
+
+
+# --- v1.1 #4: Item 1.05 materiality-assertion gating ----------------------
+def test_scenario_a_item_105_renders_material_body(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    """Material verdict → the full Item 1.05 filing body, no guard."""
+    out = _render_item_105(scenario_a_inputs, scenario_a_fair_result)
+    assert ITEM_105_MATERIAL_BODY_TITLE in out
+    assert NOT_FOR_FILING_HEADER not in out
+
+
+def test_scenario_b_item_105_renders_not_for_filing_guard(
+    scenario_b_inputs, scenario_b_fair_result
+) -> None:
+    """not_material verdict → NOT-FOR-FILING guard, not the materiality body;
+    the guard points counsel to the Item 8.01 voluntary-disclosure route."""
+    out = _render_item_105(scenario_b_inputs, scenario_b_fair_result)
+    assert NOT_FOR_FILING_HEADER in out
+    assert ITEM_105_MATERIAL_BODY_TITLE not in out
+    assert "Item 8.01" in out
+
+
+def test_scenario_c_item_105_renders_not_for_filing_guard(
+    scenario_c_inputs, scenario_c_fair_result
+) -> None:
+    """indeterminate verdict → NOT-FOR-FILING guard, not the materiality body."""
+    out = _render_item_105(scenario_c_inputs, scenario_c_fair_result)
+    assert NOT_FOR_FILING_HEADER in out
+    assert ITEM_105_MATERIAL_BODY_TITLE not in out
 
 
 # --- Memo low-confidence callout ------------------------------------------

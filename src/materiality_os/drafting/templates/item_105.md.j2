@@ -12,7 +12,7 @@
 
 ---
 
-On {{ incident_date_long }}, {{ entity_name }} (the "Company") identified a cybersecurity incident affecting certain of the Company's systems. {{ incident_disclosure_block }} As of the date of this report, approximately {{ customers_exposed_str }} of the Company's {{ total_customer_count_str }} customers are known or reasonably believed to have been affected ({{ customer_exposure_pct }} of the Company's customer base). {{ placeholder_tbc }}
+On {{ incident_date_long }}, {{ entity_name }} (the "Company") identified a cybersecurity incident affecting certain of the Company's systems. {{ incident_disclosure_block }}{% if customers_exposed_str != "0" %} As of the date of this report, approximately {{ customers_exposed_str }} of the Company's {{ total_customer_count_str }} customers are known or reasonably believed to have been affected ({{ customer_exposure_pct }} of the Company's customer base).{% endif %} {{ placeholder_tbc }}
 
 {{ verdict_phrase }} The Company's preliminary analysis, applying the materiality framework described in the accompanying internal memorandum, estimates an annualized expected loss exposure attributable to the Incident of {{ ale_rounded }}, with a 99th-percentile annual loss estimate of {{ var99_rounded }}. {{ placeholder_tbc }} The Incident resulted in {{ business_interruption_str }} of business interruption. {{ placeholder_tbc }}
 

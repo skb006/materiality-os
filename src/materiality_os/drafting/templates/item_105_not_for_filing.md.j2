@@ -1,0 +1,23 @@
+{% import "_macros.md.j2" as m with context -%}
+{{ m.banner() }}
+
+---
+
+# NOT FOR FILING — Materiality Not Determined as "Material"
+
+**Registrant:** {{ entity_name }} ({{ ticker }})
+**Incident date:** {{ incident_date_long }}
+**Assessment date:** {{ render_date_long }}
+**Engagement reference:** {{ incident_id }}
+
+---
+
+**This document is intentionally NOT a fileable Item 1.05 disclosure.** Filing a Current Report on Form 8-K under Item 1.05 is itself an affirmative determination that a cybersecurity incident is material. The present determination for this matter is **not "material"**, so the Item 1.05 filing body is withheld to avoid emitting a self-contradictory draft that would assert materiality in its caption while the underlying analysis does not support it.
+
+{{ verdict_phrase }}
+
+{% if verdict == "not_material" -%}
+On the present record, the Incident does not appear reasonably likely to be material. Should the Company nonetheless elect to disclose the Incident voluntarily, the appropriate vehicle is Item 8.01 (Other Events) — not Item 1.05 — consistent with the SEC Division of Corporation Finance's May 21, 2024 guidance. See the accompanying Item 8.01 alternative draft and the internal determination memorandum.
+{% else -%}
+Materiality has not been determined and the Company's investigation into the Incident remains ongoing. No disclosure should be filed under Item 1.05 on this basis. If additional facts cause the determination to resolve to "material," an Item 1.05 draft should be generated and filed within the timeframe Item 1.05 requires. See the accompanying internal determination memorandum for the current analysis and the open questions driving the indeterminate result.
+{% endif -%}
