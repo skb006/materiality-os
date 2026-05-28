@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, AT&T Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident (Snowflake / Call Records), 2024-04-19"
+    },
+    "incident": {
+      "entity_name": "AT&T Inc.",
+      "ticker": "T",
+      "annual_revenue_usd": 122400000000.0,
+      "net_income_usd": 14400000000.0,
+      "total_customer_count": 165000000,
+      "customers_exposed": 110000000,
+      "business_interruption_days": 0.0,
+      "incident_summary": "On 2024-04-19 AT&T learned of a threat actor's claim of unlawful access to AT&T data stored in a third-party cloud platform workspace (Snowflake). The exfiltrated dataset contained records of calls and texts of nearly all AT&T cellular customers, customers of mobile virtual network operators using AT&T's wireless network, and AT&T landline customers who interacted with those cellular numbers, covering May 1 – October 31, 2022 and January 2, 2023 — approximately 110 million customers. The records included phone numbers, call duration, and (for some records) cell-site identifiers; the content of calls/texts and SSNs/DOBs were not exposed. AT&T disclosed the incident in a Form 8-K filed 2024-07-12 invoking Item 1.05 with the new Item 1.05(c) DOJ-authorized disclosure-delay process (delays granted 2024-05-09 and 2024-06-05). Mandiant attributed the activity to UNC5537. Wired and corroborating outlets reported AT&T paid the threat actor ~$370,000 for deletion of the stolen data; AT&T did not confirm a ransom payment in the 8-K. A consolidated class-action settlement of $177M was reached covering this incident jointly with the separate March 2024 73M-record dataset incident. The FCC opened an investigation. AT&T stated in the 8-K that the incident had not had a material impact on its operations.",
+      "incident_date": "2024-04-19"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Nationwide and international press coverage (Reuters, WSJ, NYT, Krebs, BleepingComputer, Wired) of a breach affecting nearly all AT&T cellular customers; Congressional inquiries; sustained 'Snowflake breach' narrative cascading across multiple Snowflake customers (AT&T, Ticketmaster, Santander); FCC investigation amplified reputational salience.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Third-party cloud-platform (Snowflake) trust crisis cascaded across many enterprise customers; AT&T proactively notified affected customers including MVNO partners whose subscribers appeared in the call records; mass notification obligations under state breach-notification laws.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "Telecom switching costs are high and competitors (Verizon, T-Mobile) faced parallel Snowflake-exposure risk through their own SaaS supply chains; no documented churn surge attributable to this incident; cellular market share substantially unchanged in 2024.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "DOJ Item 1.05(c) delay invocation (first major reported use of the carve-out); ongoing FCC investigation; consolidated $177M class-action settlement covering this incident jointly with the March 2024 73M-record dataset; SEC staff scrutiny on Item 1.05(c) usage publicly discussed in Director Gerding's commentary.",
+          "confidence": "high"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 10000000.0,
+      "max": 50000000.0,
+      "confidence": 3.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On April 19, 2024, AT&T Inc. learned that a threat actor claimed to have unlawfully accessed and copied certain AT&T data from a third-party cloud platform workspace. Based on AT&T's investigation, the data appears to contain AT&T records of calls and texts of nearly all AT&T cellular customers, customers of mobile virtual network operators using AT&T's wireless network, as well as AT&T's landline customers who interacted with those cellular numbers between May 1, 2022, and October 31, 2022. The data also includes records from January 2, 2023, for a very small number of customers. The data does not contain the content of calls or texts, personal information such as Social Security numbers, dates of birth, or other personally identifiable information. Although the data does not include customer names, there are often ways using publicly available online tools to find the name associated with a specific telephone number. AT&T does not believe that the data is publicly available. Based on its investigation to date, AT&T believes that this incident has not had a material impact on AT&T's operations, and AT&T does not believe that this incident is reasonably likely to materially impact AT&T's financial condition or results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 50000000.0,
+      "most_likely": 100000000.0,
+      "max": 200000000.0,
+      "confidence": 3.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 50000000.0,
+      "most_likely": 100000000.0,
+      "max": 200000000.0,
+      "confidence": 3.0
+    },
+    "notes": "AT&T Snowflake April 2024 — single realized event modeled as LEF = TEF x Vuln = 1.0. Primary loss carries the response/forensics/notification/remediation cost; AT&T did not isolate this in its 10-Q but disclosed a ~$370K ransom payment reported by Wired and ongoing FCC investigation. Secondary loss magnitude carries the $177M consolidated class settlement (joint with the March 2024 73M-record incident) as a wide PERT — the apportionment between the two incidents was not separately disclosed. Both PERTs are confidence 3 to reflect that the components are documented but the apportionment is uncertain."
+  }
+}

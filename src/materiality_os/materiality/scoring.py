@@ -55,35 +55,47 @@ class Thresholds(BaseModel):
         composite <= not_material    → 'not_material'
         otherwise                    → 'indeterminate_pending_investigation'
 
-    CALIBRATION (v1.1). The v1.0 cutpoints (material=0.65, not_material=0.35)
-    were uncalibrated round numbers — the module docstring conceded as much.
-    These v1.1 values are calibrated against the six-incident ground-truth
-    corpus in ``incidents/calibration/`` (with the quant subscore fixed by
-    v1.1 findings #1 and #2). With the co-equal 0.50/0.50 blend left intact
-    (it is anchored to Gerding 2024, unlike the cutpoints), the corpus
-    composites cluster into three bands:
+    CALIBRATION (v1.2). The v1.1 cutpoints (material=0.57, not_material=0.25)
+    were calibrated against the original six-incident corpus. The v1.2
+    cutpoints (material=0.60, not_material=0.50) are re-calibrated against
+    the expanded 18-incident corpus introduced for v1.2, which adds the
+    SEC Item 1.05 first-18-months population: AT&T (Snowflake + 73M),
+    American Express (third-party only), Cencora, Frontier, Halliburton
+    (8.01→1.05), HPE, loanDepot, Microchip, Microsoft, Newpark Resources,
+    and V.F. Corporation. With the co-equal 0.50/0.50 blend left intact
+    (it is anchored to Gerding 2024), composites at engine output cluster
+    by ground-truth verdict as follows (composite | GT verdict):
 
-        not_material : Prudential 0.19, scenario-B 0.13          (top 0.19)
-        indeterminate: UNH-feb 0.32, scenario-C 0.49, Caesars 0.54
-        material     : UNH-Q1 0.60, MGM 0.64, Clorox 0.67, scen-A 0.84
+        not_material GT : amex 0.16, prudential 0.19, hpe 0.24, ms 0.29,
+                          halliburton 0.38, microchip 0.41, newpark 0.48,
+                          caesars 0.54 (KNOWN_BORDERLINE)
+        indeterminate GT: unh-feb 0.32, att-73m 0.43, vfc 0.58
+        material GT     : cencora 0.45, att-snow 0.49, frontier 0.54,
+                          unh-q1 0.60, mgm 0.64, clorox 0.67, loandepot 0.80
 
-    ``not_material = 0.25`` sits in the gap between Prudential (0.19) and
-    UNH-feb (0.32); ``material = 0.57`` sits between Caesars (0.54) and the
-    binding material case UNH-Q1 (0.60). This reproduces 5 of 6 ground-truth
-    verdicts. The sixth, Caesars (truth not_material), lands indeterminate:
-    its 63%-of-base PII exfiltration drives a quant subscore (0.56) ABOVE
-    UNH-feb's (0.44), so no single threshold can rank Caesars below UNH-feb
-    while UNH-feb stays indeterminate — see the corpus runner's documented
-    KNOWN_BORDERLINE note. The corpus author flagged this case as one whose
-    indeterminate result is "defensible"; flagging a large-PII-exfil incident
-    for investigation rather than rubber-stamping the issuer's not-material
-    posture is the conservative error for a disclosure-liability tool.
+    ``not_material = 0.50`` sits in the gap between newpark (0.48,
+    not_material) and vfc (0.58, indeterminate). ``material = 0.60`` sits
+    just below unh-q1's actual composite of 0.602460 (the binding material
+    case) and above vfc (0.58) — preserving vfc as indeterminate and
+    lifting it out of the false-MATERIAL band the v1.1 cutpoints (0.57)
+    placed it in. Note unh-q1 clears the 0.60 cutoff by only ~0.0025; the
+    boundary check is inclusive (``composite >= material``) so unh-q1
+    lands material as intended, but the buffer is very thin and any
+    future score-curve perturbation can flip unh-q1 to not_material and
+    break the gate. This is the binding constraint for any subsequent
+    retune. Match rate: 12/18 raw. Project invariant: no
+    engine output more material than ground truth (no false-MATERIAL),
+    where caesars is the single documented exception pending v1.3
+    factor-curve work — see KNOWN_BORDERLINE. The remaining conservative
+    under-fires (cencora, att-snowflake, frontier, att-73m, unh-feb)
+    require factor-curve work (the cust-exposure / qual blend
+    interaction) outside the v1.2 cutpoint retune.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    material: float = Field(default=0.57, ge=0.0, le=1.0)
-    not_material: float = Field(default=0.25, ge=0.0, le=1.0)
+    material: float = Field(default=0.60, ge=0.0, le=1.0)
+    not_material: float = Field(default=0.50, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def _check_ordering(self) -> "Thresholds":

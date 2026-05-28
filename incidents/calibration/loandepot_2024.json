@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, loanDepot, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, 2024-01-04"
+    },
+    "incident": {
+      "entity_name": "loanDepot, Inc.",
+      "ticker": "LDI",
+      "annual_revenue_usd": 1100000000.0,
+      "net_income_usd": -236000000.0,
+      "total_customer_count": 17000000,
+      "customers_exposed": 16900000,
+      "business_interruption_days": 15.0,
+      "incident_summary": "On 2024-01-04 loanDepot identified an ALPHV/BlackCat ransomware intrusion that encrypted portions of its production environment and forced the Company to take customer-facing systems (servicing portal, payment intake, loan origination tools) offline for approximately 15 days. The threat actor also exfiltrated personal information of approximately 16.9 million current and prior customers, including names, addresses, dates of birth, Social Security numbers, phone numbers, email addresses and financial account numbers. The Company filed an Item 1.05 8-K on Jan 8, 2024, and an 8-K/A on Feb 26, 2024 expressly stating the incident 'has had, and is expected to have, a material impact on the Company's first quarter 2024 results of operations.' FY2024 10-K booked $24.6M of cyber-incident expense net of insurance ($26.9M gross in Q1 2024). A consumer class action reached a settlement-in-principle by Q2 2024.",
+      "incident_date": "2024-01-04"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Extensive national coverage (Reuters, BleepingComputer, Cybersecurity Dive, NYT); ALPHV/BlackCat claimed responsibility; 16.9M-individual SSN exfiltration disclosed to state AGs; CEO Frank Martell issued multiple public statements; mortgage-industry trade press covered the outage and class-action posture for months.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Customer self-service and payment portals were unavailable for ~15 days at a time when borrowers had servicing-payment obligations; brokers and warehouse counterparties experienced origination/funding disruption; downstream loan-servicing partners required out-of-band workarounds.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Outage occurred against an already-weak mortgage origination market and a loss-making FY2023; competitors picked up volume during the ~2-week portal outage. Impact moderated by industry-wide rate-driven volume slump rather than a Clorox-style shelf-share dynamic.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "Multiple putative class actions consolidated; settlement-in-principle reached by Q2 2024. State AG notifications across 50 states under PII breach laws. No assessed regulatory fine of record as of FY2024 10-K filing, but consent-order / state-AG settlement pathway remains open.",
+          "confidence": "high"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On January 4, 2024, loanDepot, Inc. detected unauthorized third-party activity on certain of its information technology systems, which the Company has determined was a ransomware incident. Upon detection, the Company took immediate steps to contain the incident, including taking certain systems offline, and launched an investigation with the assistance of leading cybersecurity experts. The incident has caused, and is expected to continue to cause, disruption to portions of the Company's business operations. Based on the investigation to date, the Company has determined that an unauthorized third party gained access to sensitive personal information of approximately 16.9 million individuals. The Company has concluded that the incident has had, and is expected to have, a material impact on the Company's first quarter 2024 results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 24600000.0,
+      "most_likely": 26900000.0,
+      "max": 50000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "loanDepot January 2024 ALPHV/BlackCat ransomware. Single realized event modeled as LEF = TEF x Vuln = 1.0. Primary loss carried as the disclosed range: min $24.6M (FY2024 10-K cyber-incident expense net of insurance), most-likely $26.9M (gross Q1 2024 disclosed), max $50M to leave headroom for class-action settlement tail beyond insurance recovery. secondary_loss_magnitude held at 0 because regulatory & litigation exposure are captured separately. regulatory_exposure carried at zero with confidence 4 because no regulatory fine has been assessed or formally threatened as of the FY2024 10-K disclosure window."
+  }
+}

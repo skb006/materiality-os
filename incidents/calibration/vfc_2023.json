@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, V.F. Corporation]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident (ALPHV/BlackCat Ransomware), 2023-12-13"
+    },
+    "incident": {
+      "entity_name": "V.F. Corporation",
+      "ticker": "VFC",
+      "annual_revenue_usd": 11200000000.0,
+      "net_income_usd": -969000000.0,
+      "total_customer_count": 50000000,
+      "customers_exposed": 35500000,
+      "business_interruption_days": 36.0,
+      "incident_summary": "On 2023-12-13 V.F. Corporation detected unauthorized occurrences on a portion of its information technology systems. The threat actor (later attributed to ALPHV/BlackCat) was ejected on 2023-12-15. The incident disrupted V.F.'s ability to fulfill retail orders during the peak holiday season and affected operations across its Vans, The North Face, Timberland, and Dickies brands. V.F. filed a Form 8-K under the newly effective Item 1.05 on 2023-12-18 — the first business day after the December 15, 2023 effective date for large filers — and an 8-K/A on 2024-01-18 reporting that the IT systems and data had been substantially restored and disclosing that personal data of approximately 35.5 million consumers had been impacted. Per the NYU Compliance & Enforcement one-year retrospective, the 8-K/A 'did not disclose any additional material impacts of the cybersecurity incident.' Approximately 36 days of operational disruption to e-commerce fulfillment and inventory replenishment in peak holiday season followed. Class actions followed; SEC staff comment letter activity noted. V.F. maintained throughout that the impact was not yet determined and ultimately did not crystallize a material-impact attestation.",
+      "incident_date": "2023-12-13"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "moderate",
+          "evidence_notes": "Significant trade-press and national coverage of the holiday-season Vans / North Face / Timberland disruption; BlackCat leak-site naming amplified salience; consumer-facing brand impact during peak shopping window meaningfully elevated reputational salience above baseline.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "moderate",
+          "evidence_notes": "Wholesale-partner shipping delays during the holiday season; e-commerce fulfillment outages on flagship brand sites for several weeks; ~35.5M consumer notifications required; no documented wholesale-partner terminations but reputational/trust impact non-trivial.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Peak-holiday-season exposure across multiple consumer brands; competitor athletic and outerwear brands (Adidas, Patagonia, Columbia) likely picked up displaced volume; permanent share loss not documented but holiday-window revenue impact non-trivial.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "moderate",
+          "evidence_notes": "Class actions filed; SEC staff comment letter on the Item 1.05 / 8-K/A practice in the corpus's early-rule window; state-AG breach notifications for the ~35.5M-consumer PII exposure; no formal SEC enforcement; no material regulatory fine crystallized at the assessment window.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 5000000.0,
+      "max": 25000000.0,
+      "confidence": 3.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On December 13, 2023, V.F. Corporation detected unauthorized occurrences on a portion of its information technology systems. The Company promptly began taking steps to contain, assess, and remediate the unauthorized occurrences, including activating its incident response plan, beginning an investigation with the assistance of leading external cybersecurity experts, notifying and coordinating with law enforcement, and shutting down certain of its IT systems. The Company is in the early stages of assessing the impact of the cyber incident. The cyber incident has caused, and is expected to continue to cause, disruption to parts of the Company's business operations, and the impact of the cyber incident on its results of operations, financial condition, and cash flows has not yet been determined."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 25000000.0,
+      "most_likely": 75000000.0,
+      "max": 150000000.0,
+      "confidence": 2.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 10000000.0,
+      "most_likely": 30000000.0,
+      "max": 75000000.0,
+      "confidence": 2.0
+    },
+    "notes": "V.F. Corporation December 2023 ALPHV/BlackCat ransomware — single realized event modeled as LEF = TEF x Vuln = 1.0. Primary loss carries holiday-season revenue impact, response/forensics, and ~35.5M-consumer notification; V.F. did not separately quantify a clean cyber-only line item in its FY2024 10-K. Confidence 2 (flat) reflects honest uncertainty across the response, lost-fulfillment, and remediation components. Secondary loss carries class-action and regulatory exposure at confidence 2."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "incident_file": "frontier_2024.json",
+  "expected_verdict": "material",
+  "actual_filing": "Form 8-K Item 1.05 filed April 18, 2024 (accession 0001193125-24-100764) stating containment measures 'resulted in an operational disruption that could be considered material'; SEC Division of Corporation Finance CORRESP comment letter dated June 4, 2024; Frontier CORRESP response filed June 13, 2024 (accession 0001193125-24-160519) defending the Item 1.05 use.",
+  "public_sources": [
+    "Frontier Communications Parent, Inc., Form 8-K (Item 1.05), filed April 18, 2024 (SEC EDGAR accession 0001193125-24-100764).",
+    "SEC Division of Corporation Finance, CORRESP comment letter to Frontier Communications Parent, Inc. dated June 4, 2024 — questioning the conditional 'could be considered material' framing under Item 1.05.",
+    "Frontier Communications Parent, Inc., CORRESP response filed June 13, 2024 (SEC EDGAR accession 0001193125-24-160519) — defending the Item 1.05 disclosure.",
+    "Maine Office of the Attorney General data-breach notification — 751,895 individuals' names and Social Security numbers exfiltrated.",
+    "SecurityWeek, 'RansomHub Says It Stole Data From Frontier Communications' (May/June 2024 coverage) — attribution and leak-site posting."
+  ],
+  "rationale": "Ground truth is MATERIAL. Frontier itself filed under Item 1.05 (the rule reserved for materiality-determined incidents) and disclosed an operational disruption it characterized as 'could be considered material' — a hedged but affirmative materiality posture. The SEC staff CORRESP exchange pushed Frontier to defend rather than retract the Item 1.05 use. The substantive picture supports the material outcome: ~5-7 day customer portal outage at a mid-cap, loss-making regional telecom; 751,895 SSN exfiltrations triggering state-AG notification cascades; RansomHub leak-site posting; multiple putative class actions. The pending Verizon acquisition later overshadowed disclosure tail but does not change the contemporaneous determination."
+}

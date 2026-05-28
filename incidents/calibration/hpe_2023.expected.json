@@ -1,0 +1,12 @@
+{
+  "incident_file": "hpe_2023.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K Item 1.05 filed Jan 24, 2024 — express not-material posture on the related earlier activity and no determination that the incident was reasonably likely to materially impact financial condition or results of operations. No separate quantification in subsequent 10-Qs.",
+  "public_sources": [
+    "Hewlett Packard Enterprise Company, Form 8-K (Item 1.05), filed Jan 24, 2024.",
+    "Reuters, 'Hewlett Packard Enterprise says hackers accessed data in email breach,' Jan 24, 2024.",
+    "Krebs on Security / BleepingComputer coverage of Midnight Blizzard attribution and the parallel Microsoft disclosure, Jan-Feb 2024.",
+    "Subsequent state-AG breach notifications (Maine AG, others) disclosing inclusion of SSN and credit-card data for an undisclosed subset of affected individuals."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. HPE expressly stated that the earlier related activity did not materially impact the Company, and made no subsequent materiality determination in any follow-up filing. Affected mailboxes were a small percentage of total HPE accounts; no operational disruption; no customer-facing systems compromised. The $29B revenue / $2B net income base easily absorbs the low-to-mid-single-digit-millions of estimated response cost. State-AG notifications (SSN / credit-card data) created modest notification cost and limited consumer-protection exposure, but no material litigation or regulatory enforcement crystallized. Useful as a parallel mega-cap Midnight Blizzard data point to Microsoft — confirms the engine does not over-fire on SVR-attribution press signal alone."
+}

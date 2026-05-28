@@ -1,0 +1,15 @@
+{
+  "incident_file": "att_73m_2024.json",
+  "expected_verdict": "indeterminate_pending_investigation",
+  "filing_item": "none",
+  "pathway": "no_filing_press_signal",
+  "actual_filing": "NO Form 8-K was filed under either Item 1.05 or Item 8.01 for this incident. AT&T's public position was that the dataset appeared to be from 2019 or earlier and that, at the disclosure window, AT&T did not have evidence of unauthorized access to its systems producing this dataset. AT&T offered credit monitoring and reset customer passcodes for affected account holders.",
+  "public_sources": [
+    "AT&T Inc. public statement, 'AT&T Addresses Recent Data Set Released on the Dark Web,' March 30, 2024.",
+    "BleepingComputer, 'AT&T faces lawsuits over data breach affecting 73 million customers,' April 2024.",
+    "Krebs on Security coverage of the MajorNelson hacking forum dump, March 2024.",
+    "classaction.org, 'AT&T Inc. (March 2024) Data Breach Lawsuits.'",
+    "Consolidated AT&T cybersecurity class-action settlement ($177M joint with July 2024 Snowflake incident)."
+  ],
+  "rationale": "Ground truth is INDETERMINATE_PENDING_INVESTIGATION. This dossier is a calibration edge case where AT&T chose NOT to file an 8-K despite a 73M-record customer dataset surfacing publicly. The materiality question is genuinely close: scale of customer exposure (73M) and downstream litigation/regulatory exposure (settlement contribution, FCC investigation) pull toward material, while the company's position that the dataset was from 2019 or earlier and not attributable to a 2024 breach event pulls toward not_material. The corpus-valuable behavior here is that the engine should NOT confidently classify this as material on press signal alone — the appropriate verdict is indeterminate, reflecting that materiality depends on facts (provenance, attribution, full apportionment of the joint settlement) that the company itself characterized as not yet determined at the disclosure window. This is the engine's 'press attention but no contemporaneous breach event' test. A material verdict here would indicate over-firing on press signal; a not_material verdict would indicate under-weighting customer-exposure scale and downstream litigation. Indeterminate is the calibration target."
+}

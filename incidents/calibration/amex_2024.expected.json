@@ -1,0 +1,15 @@
+{
+  "incident_file": "amex_2024.json",
+  "expected_verdict": "not_material",
+  "filing_item": "none",
+  "pathway": "no_filing_third_party_only",
+  "actual_filing": "NO Form 8-K was filed. American Express provided cardholder notification under state breach-notification statutes (Massachusetts AG filing 2024-02-26 covering ~1,300 MA residents; aggregate ~50,000+ cardholders across states). American Express's own systems were not compromised; the incident was confined to a third-party merchant processor.",
+  "public_sources": [
+    "American Express cardholder notification letter, March 2024.",
+    "Massachusetts AG data-breach notification filings, 2024-02-26.",
+    "BleepingComputer, 'American Express credit cards exposed in third-party data breach,' March 2024.",
+    "Malwarebytes Labs, 'American Express warns customers about third-party data breach,' March 2024.",
+    "CM-Alliance incident timeline writeup."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. American Express correctly declined to file an 8-K because (i) the incident occurred at a third-party merchant processor, not American Express's own systems; (ii) the affected cardholder population (~50,000+) is a small fraction of the ~110M Amex cardholder base; (iii) American Express's zero-liability policy absorbs the cardholder financial impact; (iv) no operational disruption; (v) no plausible quantitative or qualitative threshold for materiality at a ~$60B revenue, ~$8B net-income issuer. This is the corpus's 'third-party-only exposure' anchor — it tests that the engine does NOT recommend an 8-K filing on incidents that occur at a third-party processor where the registrant's own systems are uncompromised and the cardholder financial impact is absorbed by issuer policy. A material verdict here would indicate over-firing on press signal or on customer-exposure scale without weighing the third-party-only posture."
+}

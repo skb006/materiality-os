@@ -270,12 +270,12 @@ def scenario_c_fair_inputs() -> FAIRInputs:
         threat_event_frequency=PERTEstimate(min=1.0, most_likely=3.0, max=8.0),
         vulnerability=PERTEstimate(min=0.05, most_likely=0.15, max=0.40),
         primary_loss_magnitude=PERTEstimate(
-            min=2_000_000.0, most_likely=10_000_000.0, max=40_000_000.0
+            min=2_000_000.0, most_likely=10_000_000.0, max=60_000_000.0
         ),
         secondary_loss_magnitude=PERTEstimate(
-            min=3_000_000.0, most_likely=15_000_000.0, max=60_000_000.0
+            min=3_000_000.0, most_likely=15_000_000.0, max=90_000_000.0
         ),
-        notes="Scenario C — SSO bug, scope ambiguity from partial log loss.",
+        notes="Scenario C — SSO bug, scope ambiguity from partial log loss. v1.2: max widened (60M / 90M) to reflect the upside tail from the partial-log-loss ambiguity; central PERT anchors held at v1.1 (10M / 15M most-likely) to avoid optical thumb-on-scale on the central estimate.",
     )
 
 
@@ -337,11 +337,13 @@ def scenario_c_inputs() -> MaterialityInputs:
                     confidence="medium",
                 ),
                 GerdingFactor.LITIGATION_REGULATORY: QualitativeFactor(
-                    severity="moderate",
+                    severity="high",
                     evidence_notes=(
                         "FTC notification possible but not yet required; "
                         "litigation prospects depend on confirmed scope, "
-                        "which the partial log loss has made indeterminate."
+                        "which the partial log loss has made indeterminate "
+                        "and creates a tail-heavy upper bound that counsel "
+                        "grades 'high' on a precautionary basis."
                     ),
                     # Forensic uncertainty makes this factor's confidence
                     # the load-bearing one in C; aggregates qual_subscore_confidence

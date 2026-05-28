@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Cencora, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, 2024-02-21"
+    },
+    "incident": {
+      "entity_name": "Cencora, Inc.",
+      "ticker": "COR",
+      "annual_revenue_usd": 262200000000.0,
+      "net_income_usd": 1600000000.0,
+      "total_customer_count": 20000000,
+      "customers_exposed": 1000000,
+      "business_interruption_days": 0.0,
+      "incident_summary": "On 2024-02-21 Cencora (formerly AmerisourceBergen) identified unauthorized activity in its information systems resulting in the exfiltration of data from its information systems, some of which contained personal information. Operations were not materially disrupted (data-exfiltration only, no encryption / no business interruption). The exfiltrated data included patient names, addresses, dates of birth, health diagnoses and prescriptions belonging to patients of at least eleven downstream pharmaceutical-manufacturer client programs (including Novartis, Bayer, Bristol Myers Squibb, AbbVie, Regeneron, Sumitomo, Acadia, Genentech, Endo, Dendreon, GSK and others) whose patient-support programs Cencora administered. The Company filed an Item 1.05 8-K on Feb 27, 2024 stating the incident had been determined to be material 'although it has not yet determined the incident is reasonably likely to materially impact' results; the SEC Division of Corporation Finance issued a CORRESP comment letter on June 6, 2024 challenging that hedge. On July 31, 2024 the Company filed an 8-K/A expanding the scope of impacted clients and confirming PHI exposure. Exact aggregate count of affected patients was not separately disclosed at the issuer level; the corpus uses a conservative 1,000,000 estimate to reflect the multi-client cascade, against an estimated 20,000,000 total patient-program reach across Cencora's patient-support-services lines (Cencora's direct customer base is ~50,000 pharma/healthcare orgs, but the relevant denominator for a PHI exfiltration is the underlying patient population whose records flow through its systems).",
+      "incident_date": "2024-02-21"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Extensive trade-press and national coverage (BleepingComputer, Reuters, HIPAA Journal, BankInfoSecurity); SEC staff CORRESP comment letter publicly challenged the Item 1.05 hedge, which itself became a widely-cited disclosure-practice case study; eleven-plus named pharma clients independently notified patients, amplifying brand exposure.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Cascade through eleven-plus named pharmaceutical-manufacturer clients (Novartis, Bayer, BMS, AbbVie, Regeneron, etc.) — each had to notify its own patients and absorbed reputational/notification costs. Contractual indemnification and remediation discussions with those clients are inherent to the patient-support-services business model.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Cencora's patient-support-services line is a key differentiator in the pharma-distribution market; incident raised due-diligence questions from prospective clients but did not produce documented contract losses in the immediate disclosure window. Moderate, medium confidence.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "SEC staff comment letter (June 6, 2024) created an active SEC disclosure-practice exposure; HHS OCR HIPAA notification pathway through downstream pharma clients; multiple putative class actions filed in PA and elsewhere; state AG notifications across many states. Aggregate exposure is real but unquantified at issuer level.",
+          "confidence": "high"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 5000000.0,
+      "max": 50000000.0,
+      "confidence": 2.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On February 21, 2024, Cencora, Inc. learned that data from its information systems had been exfiltrated, some of which may contain personal information. Upon discovery, the Company promptly took containment and remediation measures and commenced an investigation with the assistance of law enforcement and external cybersecurity experts. To date, the incident has not had a material impact on the Company's operations, and its information systems are fully operational. The Company has not yet determined whether the incident is reasonably likely to materially impact the Company's financial condition or results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 20000000.0,
+      "most_likely": 50000000.0,
+      "max": 200000000.0,
+      "confidence": 2.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Cencora February 2024 PHI exfiltration. Single realized event modeled as LEF = TEF x Vuln = 1.0. Primary loss is genuinely undetermined at issuer level — 10-K did not separately break out a cyber-incident charge. Range $20M-$200M reflects (a) forensics and notification costs for a PHI breach cascading through 11+ pharma clients, (b) possible ransom payment (unconfirmed), and (c) downstream indemnification negotiations with named clients. Wide band with confidence 2 (flat PERT) to reflect that uncertainty honestly. secondary_loss_magnitude held at 0 because regulatory exposure is captured in regulatory_exposure (separate SEC + HHS + state-AG pathway, PERT $0-$50M, also confidence 2) and litigation exposure is captured qualitatively."
+  }
+}

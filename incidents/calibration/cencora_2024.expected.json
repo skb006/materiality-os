@@ -1,0 +1,14 @@
+{
+  "incident_file": "cencora_2024.json",
+  "expected_verdict": "material",
+  "filing_item": "1.05",
+  "pathway": "1.05_with_amendment",
+  "actual_filing": "Form 8-K Item 1.05 filed Feb 27, 2024; SEC Division of Corporation Finance CORRESP comment letter issued June 6, 2024 challenging the 'not yet determined' hedge under Item 1.05; Form 8-K/A filed July 31, 2024 expanding scope of impacted downstream clients and confirming PHI exposure.",
+  "public_sources": [
+    "Cencora, Inc., Form 8-K (Item 1.05), filed Feb 27, 2024.",
+    "SEC Division of Corporation Finance, CORRESP comment letter to Cencora, Inc. dated June 6, 2024 \u2014 challenging the Item 1.05 'not yet determined' materiality hedge.",
+    "Cencora, Inc., Form 8-K/A (Item 1.05), filed July 31, 2024 \u2014 expanded scope of affected downstream pharmaceutical-manufacturer clients and confirmed PHI exposure.",
+    "BleepingComputer, 'Cencora data breach exposes US patient info from 11 drug companies' (multiple 2024 articles tracking the cascading client-notification disclosures)."
+  ],
+  "rationale": "Ground truth is MATERIAL. The combination of (a) PHI exfiltration including diagnoses and prescriptions, (b) cascading notification obligations through eleven-plus named pharmaceutical-manufacturer clients (Novartis, Bayer, BMS, AbbVie, Regeneron and others), (c) an SEC Division of Corporation Finance CORRESP comment letter explicitly challenging Cencora's 'not yet determined' Item 1.05 posture, and (d) the company's own July 31, 2024 8-K/A expanding the scope of the disclosure resolve the materiality question affirmatively. This case is the canonical Item 1.05 hedge-rejection precedent: SEC staff effectively read Item 1.05 as requiring an affirmative materiality posture rather than a perpetual investigation hedge for a breach of this scope. Note that the engine sees a mega-cap denominator ($262B revenue, $1.6B net income) which will collapse most quant ratios \u2014 this is the corpus's second mega-cap data point and will likely under-rate similarly to unitedhealth_2024_feb."
+}

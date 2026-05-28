@@ -1,0 +1,15 @@
+{
+  "incident_file": "microsoft_2024.json",
+  "expected_verdict": "not_material",
+  "filing_item": "1.05",
+  "pathway": "1.05_with_amendment",
+  "actual_filing": "Form 8-K Item 1.05 filed Jan 19, 2024; Form 8-K/A filed March 8, 2024 disclosing source-code repository access. Microsoft consistently stated the incident had not had a material impact on operations; no separate financial figure quantified in any subsequent 10-Q.",
+  "public_sources": [
+    "Microsoft Corporation, Form 8-K (Item 1.05), filed Jan 19, 2024.",
+    "Microsoft Corporation, Form 8-K/A (Item 1.05), filed March 8, 2024 \u2014 source-code repository access disclosure.",
+    "Microsoft Security Response Center blog, 'Midnight Blizzard: Guidance for responders on nation-state attack,' Jan 25, 2024.",
+    "CISA Cyber Safety Review Board, 'Review of the Summer 2023 Microsoft Exchange Online Intrusion' (Storm-0558) \u2014 companion review providing public context on Microsoft cloud-security posture.",
+    "Reuters / NYT / WSJ coverage of the Midnight Blizzard intrusion and federal customer notifications, Jan-Mar 2024."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. Microsoft itself attested in successive filings that the incident had not had a material impact on its operations, and never separately quantified the cyber-incident cost in any subsequent 10-Q \u2014 a $200B+ revenue, $72B net-income base absorbs even substantial response and remediation costs without crossing a SAB-99 quantitative threshold. Operational disruption was effectively zero; the affected mailboxes were a very small percentage of corporate accounts and exposed primarily internal correspondence; no customer-facing systems were compromised. Despite enormous reputational salience (Midnight Blizzard / SVR attribution, source-code access disclosure, Congressional hearings, CISA review), no material regulatory enforcement or financial impact crystallized. This is the corpus's mega-cap reputational stress test \u2014 it pressures the engine to NOT over-fire on press signal and qualitative reputation alone when the financial denominators absorb the loss."
+}

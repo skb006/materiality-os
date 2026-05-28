@@ -1,0 +1,15 @@
+{
+  "incident_file": "halliburton_2024.json",
+  "expected_verdict": "not_material",
+  "filing_item": "8.01_then_1.05",
+  "pathway": "8.01_to_1.05",
+  "actual_filing": "Form 8-K Item 8.01 filed Aug 23, 2024; escalated to Item 1.05 on Sept 3, 2024 with an express not-reasonably-likely-to-be-material attestation. Q3 2024 10-Q recorded ~$35M in pre-tax incremental impairments and other charges attributable to the cyber incident.",
+  "public_sources": [
+    "Halliburton Company, Form 8-K (Item 8.01), filed Aug 23, 2024.",
+    "Halliburton Company, Form 8-K (Item 1.05), filed Sept 3, 2024 \u2014 'has not had, and is not reasonably likely to have, a material impact' attestation.",
+    "Halliburton Company, Form 10-Q for the quarter ended Sept 30, 2024 \u2014 ~$35M pre-tax incremental impairments and other charges from the cyber incident; CEO referenced ~$0.02/share adjusted-earnings impact (combined with Gulf-of-Mexico storms).",
+    "Reuters, 'Halliburton confirms data stolen in cyberattack,' Aug 2024.",
+    "BleepingComputer / Cybersecurity Dive coverage of the RansomHub attribution, Aug-Sept 2024."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. Halliburton itself expressly attested in its Item 1.05 filing that the incident had not had, and was not reasonably likely to have, a material impact on its financial condition or results of operations. The disclosed ~$35M pre-tax charge is roughly 0.15% of FY2023 revenue ($23B) and ~1.3% of net income ($2.6B); the ~$0.02/share adjusted-earnings impact (combined with unrelated storm effects) is well below any SAB-99 quantitative threshold. No customer PII was exfiltrated, operational disruption was limited (~8 days), and no regulatory enforcement followed. This is a clean example of the 8.01-then-1.05 escalation pathway resolving to not_material \u2014 a useful corpus anchor for confirming the engine does not over-fire on a mid-eight-figure absolute-dollar charge at a $23B issuer."
+}

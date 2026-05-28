@@ -1,0 +1,14 @@
+{
+  "incident_file": "loandepot_2024.json",
+  "expected_verdict": "material",
+  "filing_item": "1.05",
+  "pathway": "1.05_with_amendment",
+  "actual_filing": "Form 8-K Item 1.05 filed Jan 8, 2024 (accession 0001831631-24-000004); Form 8-K/A filed Feb 26, 2024 (accession 0001831631-24-000020) expressly stating the incident 'has had, and is expected to have, a material impact on the Company's first quarter 2024 results of operations.'",
+  "public_sources": [
+    "loanDepot, Inc., Form 8-K (Item 1.05), filed Jan 8, 2024 (SEC EDGAR accession 0001831631-24-000004).",
+    "loanDepot, Inc., Form 8-K/A (Item 1.05), filed Feb 26, 2024 (SEC EDGAR accession 0001831631-24-000020) \u2014 affirmative materiality determination disclosed.",
+    "loanDepot, Inc., Form 10-K for FY2024 \u2014 $24.6M cyber-incident expense net of insurance recoveries; $26.9M gross in Q1 2024.",
+    "BleepingComputer, 'loanDepot cyberattack causes data breach for 16.6 million people' (Jan/Feb 2024 coverage) \u2014 confirms ALPHV/BlackCat attribution and 16.9M PII exfiltration scope (later revised; corpus uses the higher disclosed figure)."
+  ],
+  "rationale": "Ground truth is MATERIAL. loanDepot itself amended its disclosure in the Feb 26, 2024 8-K/A to expressly state that the incident had had, and was expected to have, a material impact on Q1 2024 results \u2014 the company's own affirmative materiality determination under Item 1.05. The substantive picture is consistent: ~15-day customer-portal outage at a mortgage servicer, 16.9M individuals' SSN/financial PII exfiltrated, $26.9M Q1 expense (gross) booked, and a putative class action reaching settlement-in-principle within two quarters. The fact pattern combines operational disruption AND mass PII exfiltration at a mid-cap, loss-making issuer, which should resolve clearly to material under any defensible rubric."
+}

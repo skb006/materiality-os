@@ -1,0 +1,15 @@
+{
+  "incident_file": "vfc_2023.json",
+  "expected_verdict": "indeterminate_pending_investigation",
+  "filing_item": "1.05",
+  "pathway": "1.05_with_amendment",
+  "actual_filing": "Form 8-K Item 1.05 filed December 18, 2023 (first business day after the December 15, 2023 large-filer effective date). Form 8-K/A filed January 18, 2024 noting that IT systems and data had been substantially restored and disclosing ~35.5M consumer PII impact. Per NYU Compliance & Enforcement: the 8-K/A 'did not disclose any additional material impacts of the cybersecurity incident.'",
+  "public_sources": [
+    "V.F. Corporation, Form 8-K (Item 1.05), filed December 18, 2023.",
+    "V.F. Corporation, Form 8-K/A (Item 1.05), filed January 18, 2024.",
+    "V.F. Corporation, Form 10-Q (Q3 FY2024, quarter ended December 30, 2023).",
+    "V.F. Corporation, Form 10-K (FY2024).",
+    "NYU Wagner Compliance & Enforcement, 'Lessons Learned: One Year of Form 8-K Material Cybersecurity Incident Reporting,' March 25, 2025."
+  ],
+  "rationale": "Ground truth is INDETERMINATE_PENDING_INVESTIGATION. V.F. is the canonical 'voluntary 1.05 on the rule's effective date' amendment-pathway fixture. The Company filed Item 1.05 on the first business day after the rule took effect and explicitly attested that 'the impact of the cyber incident on its results of operations, financial condition, and cash flows has not yet been determined.' The 8-K/A reported substantial restoration of IT systems but did not crystallize a material-impact attestation, and the NYU retrospective notes the amendment 'did not disclose any additional material impacts.' The case is calibration-valuable because reasonable analysts split on whether peak-holiday-season disruption to ~35.5M consumers' data warranted a material verdict. The indeterminate target reflects that V.F. itself never crystallized either direction at the assessment window. This is the engine's 'early-rule 1.05 with amendment, never crystallized' anchor. Either a material verdict (driven by holiday-season operational disruption and 35.5M PII) or a not_material verdict (driven by the issuer's own non-crystallization and absence of a clean dollar quantification) is defensible but indeterminate is the corpus target."
+}

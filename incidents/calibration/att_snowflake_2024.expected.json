@@ -1,0 +1,16 @@
+{
+  "incident_file": "att_snowflake_2024.json",
+  "expected_verdict": "material",
+  "filing_item": "1.05",
+  "pathway": "1.05_with_doj_delay",
+  "actual_filing": "Form 8-K Item 1.05 filed July 12, 2024 invoking the Item 1.05(c) DOJ-authorized disclosure-delay process. Delays granted May 9, 2024 and June 5, 2024. AT&T stated the incident had not had a material impact on its operations.",
+  "public_sources": [
+    "AT&T Inc., Form 8-K (Item 1.05), filed July 12, 2024 (accession 0000732717-24-000046).",
+    "Mandiant / Google Cloud, 'UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion,' June 2024.",
+    "Wired, 'AT&T paid $370,000 to a hacker to delete stolen call records,' July 14, 2024 (ShinyHunters interview).",
+    "Krebs on Security, 'Hackers Steal Phone, SMS Records for Nearly All AT&T Customers,' July 12, 2024.",
+    "Foley Hoag client alert, 'AT&T Snowflake breach hits most of US; vendor exposure strikes again,' July 2024.",
+    "Consolidated AT&T cybersecurity class-action settlement ($177M joint with March 2024 73M-record incident)."
+  ],
+  "rationale": "Ground truth is MATERIAL. Despite AT&T's own 8-K boilerplate that the incident had not had a material impact, the trajectory of the incident substantiates a material verdict: (i) nearly all of AT&T's ~110M cellular customer base had call-detail records exfiltrated; (ii) AT&T invoked the brand-new Item 1.05(c) DOJ-authorized disclosure delay — a procedural marker of perceived national-security and operational seriousness; (iii) the consolidated $177M class-action settlement is roughly 1.2% of FY2023 net income (~$14.4B) and crystallizes the financial impact; (iv) the FCC opened an investigation; (v) Wired-reported ~$370K ransom payment further substantiates that AT&T treated the disclosure risk as serious. This is the corpus's 'company says not material but trajectory says material' anchor — it tests whether the engine correctly weighs scale of customer exposure and crystallized settlement against the issuer's hedge language."
+}

@@ -1,0 +1,13 @@
+{
+  "incident_file": "microchip_2024.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K Item 1.05 filed Aug 20, 2024; Item 1.05 update filed Sept 4, 2024 expressly stating no customer or supplier data was identified as obtained. Q2 FY2025 10-Q recorded $21.4M cyber-incident expense; CFO publicly attested non-materiality on the Nov 7, 2024 call.",
+  "public_sources": [
+    "Microchip Technology Incorporated, Form 8-K (Item 1.05), filed Aug 20, 2024.",
+    "Microchip Technology Incorporated, Form 8-K (Item 1.05 update), filed Sept 4, 2024 — 'We have not identified any customer or supplier data that has been obtained.'",
+    "Microchip Technology Incorporated, Form 10-Q for the quarter ended Sept 30, 2024 (Q2 FY2025) — $21.4M cyber-incident expense (majority factory underutilization).",
+    "Microchip Technology Q2 FY2025 earnings call transcript, Nov 7, 2024 — CFO Eric Bjornholt: 'the incident did not materially impact our financial condition or results of operations.'",
+    "BleepingComputer / SecurityWeek coverage of Play ransomware attribution and the Aug 29, 2024 leak of ~4GB of stolen data."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. The Company affirmatively attested non-materiality in both its 8-K update and on its earnings call. The disclosed $21.4M cyber-incident expense is ~0.3% of FY2024 revenue ($7.6B) and ~1.1% of net income ($1.9B); no customer or supplier data was identified as exfiltrated (only employee contact info and hashed passwords were leaked by Play); operational disruption was bounded at ~10 days of factory underutilization. Despite Play publishing 4GB of data and plaintiff-firm investigations, no material regulatory or litigation exposure crystallized in the disclosure window. A useful corpus check that the engine does not over-fire on a low-eight-figure ransomware loss at a mid-cap semiconductor issuer."
+}

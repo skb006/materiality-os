@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, AT&T Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident (73M Record Public Forum Dump), 2024-03-30"
+    },
+    "incident": {
+      "entity_name": "AT&T Inc.",
+      "ticker": "T",
+      "annual_revenue_usd": 122400000000.0,
+      "net_income_usd": 14400000000.0,
+      "total_customer_count": 165000000,
+      "customers_exposed": 73000000,
+      "business_interruption_days": 0.0,
+      "incident_summary": "On 2024-03-17 a threat actor 'MajorNelson' posted what was claimed to be ~73 million AT&T customer records (7.6M current + 65.4M former) on a public hacking forum, including names, SSNs, dates of birth, and account passcodes; the dataset was originally surfaced in August 2021 by ShinyHunters. On 2024-03-30 AT&T publicly confirmed that the dataset 'appears to be from 2019 or earlier' and impacted approximately 7.6M current and 65.4M former account holders. AT&T did NOT file an 8-K (under either Item 1.05 or Item 8.01) for this incident, taking the position that the data was from a prior incident not attributable to a breach of AT&T systems at disclosure-window time. AT&T offered credit monitoring and reset customer passcodes. Class actions consolidated with the separate July 2024 Snowflake incident reached a joint $177M settlement. Congressional scrutiny followed. This dossier is a calibration edge case for the engine's behavior when (i) high press attention exists, (ii) a 73M-record customer dataset is in the wild, and (iii) the company chose not to file an 8-K — i.e., a test of whether the engine over-fires on press signal absent a contemporaneous disclosure event.",
+      "incident_date": "2024-03-30"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Heavy national coverage (Krebs, BleepingComputer, Reuters, WSJ) of a 73M-record AT&T dataset on a public hacking forum; Congressional inquiries; sustained press skepticism about AT&T's 'from 2019 or earlier' framing and the no-8-K disclosure choice.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "moderate",
+          "evidence_notes": "Mass passcode reset and credit-monitoring offer to ~7.6M current customers; state-AG breach notifications; reputational concern but no documented contract or vendor terminations.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "No documented churn surge specifically attributable to the 73M dataset; cellular and broadband market share substantially unchanged in 2024.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "Consolidated class action covering this incident jointly with the July 2024 Snowflake incident reached a $177M settlement; FCC investigation; state AG notifications; SEC staff scrutiny on the no-8-K disclosure choice publicly noted.",
+          "confidence": "high"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 10000000.0,
+      "max": 50000000.0,
+      "confidence": 3.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "AT&T has determined that AT&T data-specific fields were contained in a data set released on the dark web approximately two weeks ago. While AT&T has made no determination about whether the data in those fields originated from AT&T or one of its vendors, currently, AT&T does not have evidence of unauthorized access to its systems resulting in exfiltration of the data set. The information varied by individual and account, but may have included full name, email address, mailing address, phone number, social security number, date of birth, AT&T account number and AT&T passcode. To the best of AT&T's knowledge, the personal information contained in the data set appears to be from 2019 or earlier and does not contain personal financial information or call history. The data set appears to impact approximately 7.6 million current AT&T account holders and 65.4 million former account holders. AT&T has launched a robust investigation supported by internal and external cybersecurity experts. AT&T is communicating proactively with those impacted and will be offering credit monitoring at our expense where applicable. AT&T did not file a Form 8-K disclosing this incident."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 5000000.0,
+      "most_likely": 25000000.0,
+      "max": 75000000.0,
+      "confidence": 2.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 25000000.0,
+      "most_likely": 75000000.0,
+      "max": 175000000.0,
+      "confidence": 2.0
+    },
+    "notes": "AT&T 73M record public-forum dump March 2024 — single realized event modeled as LEF = TEF x Vuln = 1.0. Primary loss carries credit monitoring, passcode reset operational costs, and investigation costs at confidence 2 (flat) reflecting that AT&T never separately disclosed direct response costs for this incident. Secondary loss magnitude carries the apportioned share of the joint $177M consolidated settlement (joint with the July 2024 Snowflake incident); apportionment between the two was not disclosed, so the PERT is wide at confidence 2."
+  }
+}

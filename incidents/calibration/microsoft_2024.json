@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Microsoft Corporation]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident (Midnight Blizzard), 2024-01-12"
+    },
+    "incident": {
+      "entity_name": "Microsoft Corporation",
+      "ticker": "MSFT",
+      "annual_revenue_usd": 211900000000.0,
+      "net_income_usd": 72400000000.0,
+      "total_customer_count": 1000000000,
+      "customers_exposed": 100,
+      "business_interruption_days": 0.0,
+      "incident_summary": "On 2024-01-12 Microsoft detected a nation-state attack on its corporate systems by Midnight Blizzard (APT29 / Cozy Bear, the Russian SVR), which had begun in late November 2023 via a password-spray attack on a legacy non-production tenant. The threat actor accessed a 'very small percentage' of Microsoft corporate email accounts, including members of the senior leadership team and employees in cybersecurity, legal, and other functions, and exfiltrated some emails and attached documents. Microsoft filed an initial Item 1.05 8-K on 2024-01-19 and an 8-K/A on 2024-03-08 disclosing that the actor had also been able to access some of the Company's source code repositories and internal systems. The Company consistently maintained that the incident had not had a material impact on its operations. No specific financial figure was separately disclosed for the incident. Congressional and CISA scrutiny followed; no formal SEC enforcement action issued.",
+      "incident_date": "2024-01-12"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Extensive national and trade-press coverage spanning months (Reuters, NYT, WSJ, Cybersecurity Dive, Krebs, SecurityWeek); CISA Cyber Safety Review Board public report on related Microsoft cloud-security failures; Congressional hearings featuring Brad Smith; Midnight Blizzard / SVR attribution amplified reputational salience.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Federal-customer concern significant given the SVR nexus; Microsoft proactively notified affected federal and enterprise customers whose correspondence with Microsoft was in the accessed mailboxes; no documented contract terminations but reputational/trust impact with enterprise and government customers material.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "Source-code access disclosure (March 2024 8-K/A) raised theoretical IP-exposure concerns but Microsoft stated no evidence customer-facing systems compromised; no competitor gained documented position; cloud-market share unaffected.",
+          "confidence": "high"
+        },
+        "litigation_regulatory": {
+          "severity": "moderate",
+          "evidence_notes": "CISA CSRB review (related Storm-0558 incident but cited Midnight Blizzard in broader posture); Congressional scrutiny; no SEC enforcement; no formal regulatory fine on the Midnight Blizzard incident specifically; ongoing federal-procurement security posture review.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 5000000.0,
+      "confidence": 3.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On January 12, 2024, Microsoft Corporation detected a nation-state attack on its corporate systems and immediately activated its response process to investigate, disrupt malicious activity, mitigate the attack, and deny the threat actor further access. The Company has identified the threat actor as Midnight Blizzard, the Russian state-sponsored actor also known as Nobelium. Beginning in late November 2023, the threat actor used a password-spray attack to compromise a legacy non-production test tenant account and gain a foothold, and then used the account's permissions to access a very small percentage of Company corporate email accounts and exfiltrated some emails and attached documents. As of the date of this filing, the incident has not had a material impact on the Company's operations. The Company has not yet determined whether the incident is reasonably likely to materially impact its financial condition or results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 5000000.0,
+      "most_likely": 25000000.0,
+      "max": 100000000.0,
+      "confidence": 2.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Microsoft Midnight Blizzard January 2024 — single realized event modeled as LEF = TEF x Vuln = 1.0. Microsoft never separately quantified the cyber-incident cost in its 10-Qs (immaterial against $200B+ revenue base). Primary loss carried as a wide $5M-$100M PERT with confidence 2 (flat) to reflect honest uncertainty around response, forensics, CISA/Congressional remediation, and SFI (Secure Future Initiative) costs allocable to this specific event. secondary_loss_magnitude held at 0; regulatory_exposure carried wide ($0-$5M) at confidence 3 to reflect non-zero but unlikely federal exposure."
+  }
+}

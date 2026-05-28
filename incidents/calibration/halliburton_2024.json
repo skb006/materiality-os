@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Halliburton Company]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, 2024-08-21"
+    },
+    "incident": {
+      "entity_name": "Halliburton Company",
+      "ticker": "HAL",
+      "annual_revenue_usd": 23000000000.0,
+      "net_income_usd": 2600000000.0,
+      "total_customer_count": 5000,
+      "customers_exposed": 0,
+      "business_interruption_days": 8.0,
+      "incident_summary": "On 2024-08-21 the Company identified unauthorized access to certain corporate systems attributed to the RansomHub ransomware group. Halliburton filed an initial Item 8.01 Form 8-K on 2024-08-23 and subsequently escalated the disclosure to Item 1.05 on 2024-09-03 (the 8.01-then-1.05 pathway). Approximately eight days of operational disruption followed; the Company is not aware of any exfiltration of customer personal information — operational systems only. The Q3 2024 10-Q recorded approximately $35M of pre-tax incremental impairments and other charges related to the cyber incident, and the CEO referenced an approximately $0.02 per share adjusted-earnings impact from lost or delayed revenue (combined with Gulf-of-Mexico storm impacts). The Company expressly stated in its Item 1.05 filing that the incident had not had, and was not reasonably likely to have, a material impact on its financial condition or results of operations.",
+      "incident_date": "2024-08-21"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "moderate",
+          "evidence_notes": "Significant trade-press and national coverage (Reuters, Bloomberg, Cybersecurity Dive, BleepingComputer) of the RansomHub attack on a major oilfield-services issuer; CEO commentary on the Q3 call addressed the incident; the 8.01-to-1.05 escalation drew SEC disclosure-practice attention but Halliburton's own posture was firmly not-material.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "moderate",
+          "evidence_notes": "Approximately eight days of operational disruption to corporate systems with B2B oilfield-services customers; no contract terminations or repricing documented; field operations continued through manual workarounds.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "No exfiltration of pricing, bidding, or technical-roadmap data identified; no competitor gained position; no documented loss of competitive standing in the oilfield-services market.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "low",
+          "evidence_notes": "No SEC enforcement action; no formal regulatory fine at the disclosure window; no consumer-PII pathway triggering state-AG notifications since the incident did not exfiltrate customer personal information.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On August 21, 2024, Halliburton Company became aware that an unauthorized third party had gained access to certain of its systems. Upon learning of the issue, the Company activated its cybersecurity response plan, launched an investigation internally and with the support of leading external advisors, and notified law enforcement. The Company has incurred, and may continue to incur, certain expenses related to its response to this incident. As of the date of this filing, the Company believes the incident has not had, and is not reasonably likely to have, a material impact on the Company's financial condition or results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 30000000.0,
+      "most_likely": 35000000.0,
+      "max": 60000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Halliburton August 2024 RansomHub incident — single realized event modeled as LEF = TEF x Vuln = 1.0. Loss magnitude carried in primary_loss_magnitude: most-likely $35M reflects the Q3 2024 10-Q disclosed pre-tax impairments and other cyber-incident charges; min $30M floor on disclosed costs; max $60M tail captures residual remediation and consulting through year-end. secondary_loss_magnitude held at 0 (regulatory captured separately at zero per the Company's no-material-impact position; litigation captured qualitatively at low)."
+  }
+}

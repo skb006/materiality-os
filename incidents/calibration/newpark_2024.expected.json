@@ -1,0 +1,12 @@
+{
+  "incident_file": "newpark_2024.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K filed Oct 30, 2024 under Item 8.01 ('Other Events') — the post-Gerding (May 21, 2024) voluntary disclosure pathway expressly designated for non-material cyber incidents. Cost not separately quantified in Q3 2024 10-Q.",
+  "public_sources": [
+    "Newpark Resources, Inc., Form 8-K (Item 8.01), filed Oct 30, 2024.",
+    "Newpark Resources, Inc., Form 10-Q for the quarter ended Sept 30, 2024 — incident referenced; cost not separately broken out.",
+    "Erik Gerding, 'Disclosure of Cybersecurity Incidents Determined To Be Material and Other Cybersecurity Incidents,' SEC Division of Corporation Finance (May 21, 2024) — voluntary cyber disclosures of non-material incidents should be made under Item 8.01, not Item 1.05.",
+    "Cybersecurity Dive coverage of small-cap ransomware disclosures, late 2024."
+  ],
+  "rationale": "Ground truth is NOT_MATERIAL. Newpark's choice of Item 8.01 (rather than Item 1.05) is the canonical post-Gerding signal of a voluntary, non-material disclosure. Operational disruption was bounded (~7-14 days of internal reporting-system delays, no customer-facing outage); no customer PII was identified as exfiltrated; the cost was not separately quantified in the Q3 2024 10-Q (immaterial against a $235M revenue base). Even the loose $0.5M-$10M PERT max is ~4% of revenue, but the most-likely $2M figure is ~0.9% of revenue and well below any SAB-99 threshold once netted against the lack of qualitative aggravators. Useful as the corpus's small-cap not-material anchor and as a check that the engine recognizes the Item 8.01 voluntary-disclosure posture."
+}

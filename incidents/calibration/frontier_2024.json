@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Frontier Communications Parent, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination — Cybersecurity Incident, 2024-04-14"
+    },
+    "incident": {
+      "entity_name": "Frontier Communications Parent, Inc.",
+      "ticker": "FYBR",
+      "annual_revenue_usd": 5750000000.0,
+      "net_income_usd": -440000000.0,
+      "total_customer_count": 3000000,
+      "customers_exposed": 751895,
+      "business_interruption_days": 6.0,
+      "incident_summary": "On 2024-04-14 Frontier identified that a third party had gained unauthorized access to portions of its information technology environment. The Company implemented containment measures, including taking certain systems offline, which resulted in an operational disruption to customer-facing billing and self-service portals lasting approximately 5-7 days. The RansomHub ransomware group subsequently claimed responsibility and threatened to release exfiltrated data. Personal information (names and Social Security numbers) of 751,895 individuals was exfiltrated, per Frontier's Maine Attorney General notification. Frontier's April 18, 2024 Item 1.05 8-K stated that 'the containment measures undertaken by the Company in response to the incident have resulted in an operational disruption that could be considered material.' SEC Division of Corporation Finance issued a CORRESP comment letter on June 4, 2024 questioning the Item 1.05 use given the conditional 'could be considered' framing; Frontier's June 13, 2024 CORRESP response defended its disclosure. Verizon's acquisition of Frontier closed January 20, 2026 at $38.50/share ($20B enterprise value).",
+      "incident_date": "2024-04-14"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "moderate",
+          "evidence_notes": "Trade-press and regional coverage (SecurityWeek, BleepingComputer, Bloomberg, local affiliates in Frontier's service territory); RansomHub leak-site posting drew additional attention; SEC CORRESP exchange itself became a disclosure-practice talking point. Less broad than Clorox/loanDepot national consumer-brand coverage given Frontier's regional telecom footprint.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "moderate",
+          "evidence_notes": "Customer-facing billing and self-service portals down ~5-7 days; voice/data service itself not interrupted at the network layer; some enterprise and wholesale-carrier customer interactions disrupted; no documented contract losses but credit and adjustment requests followed. Moderate, medium confidence.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "Frontier operates in geographic monopoly/duopoly fiber and copper markets; short outage produced limited switching; pending Verizon acquisition (announced Sep 2024, closed Jan 2026) overshadowed any competitive impact. Low, medium confidence.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "high",
+          "evidence_notes": "SEC staff CORRESP comment letter (June 4, 2024) created active SEC disclosure-practice exposure; state AG notifications across affected jurisdictions for 751,895 individuals; multiple putative class actions filed; FCC and state PUC informational obligations as a regulated telecom. High exposure, medium confidence pending resolution.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 2000000.0,
+      "max": 20000000.0,
+      "confidence": 2.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On April 14, 2024, Frontier Communications Parent, Inc. detected that a third party had gained unauthorized access to portions of its information technology environment. Upon detection, the Company initiated its response protocols, which included taking certain of its systems offline as a containment measure, and launched an investigation with the assistance of leading cybersecurity experts. Based on the Company's investigation, the third party accessed certain personally identifiable information. The containment measures undertaken by the Company in response to the incident have resulted in an operational disruption that could be considered material. The Company has substantially restored its core information technology environment and is in the process of restoring normal business operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 10000000.0,
+      "most_likely": 30000000.0,
+      "max": 100000000.0,
+      "confidence": 2.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Frontier April 2024 RansomHub ransomware. Single realized event modeled as LEF = TEF x Vuln = 1.0. Primary loss not separately quantified in Frontier's 10-Q disclosures (subsequently overshadowed by the Verizon deal). Range $10M-$100M reflects (a) ~5-7 day billing/portal outage operational cost, (b) forensics and notification for 751,895 SSN-exfiltration notifications, and (c) possible ransom payment and class-action settlement tail. Wide band with confidence 2 (flat PERT). secondary_loss_magnitude held at 0 — regulatory exposure carried separately at $0-$20M, also confidence 2 (SEC CORRESP + state AG + FCC/PUC pathway)."
+  }
+}
