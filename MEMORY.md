@@ -59,3 +59,17 @@ doc's "Deferred to v1.2"). History of the original diagnosis is in
   shows `from` not `from_`.
 - Display logic: render `P(material) >= 0.999` as `> 99.9%` instead of `100.0%`.
 - Add `--log-format json` flag for structured pipe-able output.
+
+## v1.2 calibration — known regression for v1.3 target
+
+v1.2 cutpoint retune (not_material 0.25->0.50) regressed unitedhealth_2024_feb
+from MATCH (INDET under v1.1) to MISS (NMAT under v1.2). This is an
+order-inversion, not a threshold error: unh_feb @ 0.318 ranks below newpark
+@ 0.477, but unh_feb wants INDET and newpark wants NMAT. No not_material
+cutpoint separates them -- any line that restores unh_feb to INDET drags
+newpark (and halliburton, microchip) back to INDET, losing 4 rescues. Net
+trade was +4/-1 plus elimination of the vfc false-MATERIAL. Real fix is v1.3
+factor-curve work (customer-exposure vs qual blend), not a cutpoint move.
+Direction of the miss: engine under-flags (NMAT where GT is INDET) -- a
+missed investigation flag, conservative for issuer burden, not for catching
+the incident.
