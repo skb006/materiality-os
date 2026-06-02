@@ -13,11 +13,37 @@ that opposing counsel may cite if a determination is later challenged.
 COMPOSITE FORMULA
 ========================================================================
 
-    composite = w_q * quant_subscore + w_l * qual_subscore
+    composite = max(
+        w_q * quant_subscore + w_l * qual_subscore,   # co-equal blend
+        qualitative_support_floor(qual_subscore),      # v1.3 floor
+    )
 
     where w_q, w_l live on RubricConfig (default 0.5 / 0.5 per Gerding
     2024's co-equal weighting), and quant_subscore / qual_subscore are
     weighted blends of the per-factor scores below.
+
+    The QUALITATIVE INDEPENDENT-SUPPORT FLOOR (v1.3) is the second term of
+    the max. The co-equal blend is an arithmetic mean, so a modest
+    quantitative subscore mechanically *drags down* a strong qualitative
+    subscore. That contradicts the operative holding of the Gerding
+    statement (May 21, 2024): qualitative harm — follow-on
+    litigation/regulatory exposure, reputational damage, customer- and
+    vendor-relationship deterioration — can **independently** support a
+    materiality determination even when the direct loss number is bounded.
+    The floor encodes "independently": when the qualitative subscore alone
+    reaches the upper band (>= 0.60, solidly above the 0.50 moderate
+    midpoint toward "high"=0.75), the composite is held at or just above
+    the material cutpoint (floor value 0.62) regardless of how small the
+    quantitative loss is. Below the trigger, the floor is inert and the
+    blend governs unchanged. The mechanism is one-directional and
+    conservative: it can only raise a verdict toward material, never lower
+    one, and the trigger sits above the most qualitatively-serious
+    *not*-material incident in the calibration corpus — so it cannot
+    manufacture a false-MATERIAL. See QualSupportFloor in scoring.py for
+    the anchors and docs/CALIBRATION_v1.3_FINDINGS.md for the corpus
+    evidence. When the floor is binding the determination flags it
+    (qual_support_floor_applied) so the memo discloses that the composite
+    is qualitative-support-driven rather than a pure blend.
 
 ========================================================================
 QUANTITATIVE WEIGHTS (sum = 1.0)

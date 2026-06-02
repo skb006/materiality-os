@@ -185,6 +185,9 @@ class RenderContext(BaseModel):
     # --- Conditional flags ---
     investigation_ongoing: bool
     regulator_engaged: bool
+    # v1.3: qualitative independent-support floor is binding — the composite
+    # is held at the floor by the qualitative case rather than the blend.
+    qual_support_floor_applied: bool
 
     # --- Open factual questions ---
     auto_open_questions: tuple[str, ...]
@@ -590,6 +593,7 @@ def build_render_context(
         threshold_not_material_str=f"{score.thresholds.not_material:.2f}",
         rubric_w_q_str=f"{score.rubric_config.w_q:.2f}",
         rubric_w_l_str=f"{score.rubric_config.w_l:.2f}",
+        qual_support_floor_applied=score.qual_support_floor_applied,
         # MC propagation
         p_material_pct=p_material_pct,
         p_not_material_pct=p_not_material_pct,

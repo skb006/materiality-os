@@ -37,6 +37,9 @@ Key facts as supplied:
 ## IV. Materiality Factors
 
 The composite reflects a {{ rubric_w_q_str }} / {{ rubric_w_l_str }} blend of the quantitative subscore ({{ quant_subscore_str }}) and the qualitative subscore ({{ qual_subscore_str }}). Sub-weights are per `{{ rubric_name }}`; see the rubric file for the legal/quantitative rationale anchoring each weight.
+{% if qual_support_floor_applied %}
+The qualitative subscore reaches the upper band, so the composite is held at the **qualitative independent-support floor** rather than the blend value: under the Gerding (2024) framework the qualitative case alone supports a material determination, and the modest quantitative loss does not pull the verdict below that line. The blend is disclosed above for transparency, but it is not the binding figure for this determination.
+{% endif %}
 
 {{ m.per_factor_reasoning_table() }}
 

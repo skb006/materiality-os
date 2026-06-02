@@ -32,11 +32,14 @@ from .inputs import (
     QualitativeFactor,
 )
 from .scoring import (
+    DEFAULT_QUAL_SUPPORT_FLOOR,
     DEFAULT_RUBRIC_CONFIG,
     DEFAULT_THRESHOLDS,
     SEVERITY_SCORES,
+    QualSupportFloor,
     RubricConfig,
     Thresholds,
+    qualitative_support_floor,
     score_ale_vs_revenue,
     score_business_interruption_days,
     score_customer_exposure,
@@ -114,6 +117,11 @@ class MaterialityScore(BaseModel):
     determination: Verdict
     thresholds: Thresholds
     rubric_config: RubricConfig
+    # v1.3: True when the qualitative independent-support floor is binding,
+    # i.e. the point composite equals the floor because the linear blend
+    # alone fell below it. Surfaced so the memo can disclose that the
+    # determination is qualitative-support-driven rather than a pure blend.
+    qual_support_floor_applied: bool = False
 
 
 class WeightSensitivityRow(BaseModel):
@@ -186,14 +194,41 @@ class Determination(BaseModel):
 # ---------------------------------------------------------------------------
 # Orchestrator
 # ---------------------------------------------------------------------------
+def _floored_composite(
+    quant_per_iter: np.ndarray,
+    qual_subscore_val: float,
+    rubric_config: RubricConfig,
+    floor_val: float,
+) -> np.ndarray:
+    """Per-iter composite = max(linear blend, qualitative-support floor).
+
+    ``floor_val`` is a scalar (the qualitative subscore does not vary per
+    MC iteration), so the floor clamps the per-iter loss-driven composite
+    from below wherever the linear blend dips under it — see
+    :class:`~materiality_os.materiality.scoring.QualSupportFloor`."""
+    linear = (
+        rubric_config.w_q * quant_per_iter
+        + rubric_config.w_l * qual_subscore_val
+    )
+    if floor_val <= 0.0:
+        return linear
+    return np.maximum(linear, floor_val)
+
+
 def score_materiality(
     inputs: MaterialityInputs,
     fair_result: FAIRResult,
     rubric_config: RubricConfig = DEFAULT_RUBRIC_CONFIG,
     thresholds: Thresholds = DEFAULT_THRESHOLDS,
+    qual_support_floor: QualSupportFloor = DEFAULT_QUAL_SUPPORT_FLOOR,
 ) -> Determination:
     """Run the default.v1 rubric, propagating FAIR loss uncertainty
     through to the per-iteration composite, and return a Determination.
+
+    The qualitative independent-support floor (v1.3) clamps the composite
+    from below when the qualitative subscore reaches the upper band — see
+    :class:`~materiality_os.materiality.scoring.QualSupportFloor`. Pass
+    ``QualSupportFloor(floor=0.0)`` to disable it for a matter.
 
     Requires fair_result.samples to be present — the MC propagation
     reads the per-iter loss array directly. Callers that have already
@@ -203,6 +238,15 @@ def score_materiality(
         raise ValueError(
             "fair_result.samples is None; rerun simulate() without "
             "drop_samples() so the scorer can Monte-Carlo-propagate"
+        )
+
+    # A floor that cannot reach the material cutpoint cannot do its job and
+    # would silently mislead; fail loud on that misconfiguration.
+    if 0.0 < qual_support_floor.floor < thresholds.material:
+        raise ValueError(
+            "qual_support_floor.floor must be >= thresholds.material when "
+            f"active; got floor={qual_support_floor.floor}, "
+            f"material={thresholds.material}"
         )
 
     loss = fair_result.samples
@@ -221,12 +265,22 @@ def score_materiality(
     # --- Baseline composite ------------------------------------------------
     quant_per_iter = _quant_per_iter(quant_arrays, quant_weights)
     qual_subscore_val = _qual_subscore(qual_scores, QUAL_WEIGHTS)
-    composite_per_iter = (
-        rubric_config.w_q * quant_per_iter
-        + rubric_config.w_l * qual_subscore_val
+    floor_val = qualitative_support_floor(qual_subscore_val, qual_support_floor)
+    composite_per_iter = _floored_composite(
+        quant_per_iter, qual_subscore_val, rubric_config, floor_val
     )
     composite = float(composite_per_iter.mean())
     verdict = _verdict_for(composite, thresholds)
+    # The floor is "binding" when, at the point estimate, the linear blend
+    # alone would have fallen below it. Compared at the mean so the flag
+    # matches the headline composite the memo renders.
+    linear_mean = float(
+        (
+            rubric_config.w_q * quant_per_iter
+            + rubric_config.w_l * qual_subscore_val
+        ).mean()
+    )
+    floor_applied = floor_val > linear_mean
 
     # --- MC verdict probabilities ------------------------------------------
     p_material_mc = float(np.mean(composite_per_iter >= thresholds.material))
@@ -255,6 +309,7 @@ def score_materiality(
         qual_scores=qual_scores,
         rubric_config=rubric_config,
         thresholds=thresholds,
+        qual_support_floor=qual_support_floor,
     )
 
     quant_subscore = float(quant_per_iter.mean())
@@ -267,6 +322,7 @@ def score_materiality(
         determination=verdict,
         thresholds=thresholds,
         rubric_config=rubric_config,
+        qual_support_floor_applied=floor_applied,
     )
     return Determination(
         score=score,
@@ -438,6 +494,7 @@ def _weight_sensitivity_sweep(
     qual_scores: dict[GerdingFactor, float],
     rubric_config: RubricConfig,
     thresholds: Thresholds,
+    qual_support_floor: QualSupportFloor,
 ) -> list[WeightSensitivityRow]:
     """Sweep each *applicable* sub-weight ±20% and report whether the
     verdict would flip. Rows = 2 × (applicable quant weights + 4 qual
@@ -447,7 +504,11 @@ def _weight_sensitivity_sweep(
     only the factors that bear on it. Each row recomputes the composite
     from cached per-component arrays (no new MC run); within-group
     renormalization preserves sum-to-1.0 so the perturbed rubric stays
-    interpretable."""
+    interpretable. The qualitative independent-support floor is applied to
+    every perturbed composite — for qual-weight rows the perturbation
+    changes the qualitative subscore and hence whether the floor triggers,
+    so the sweep correctly reports a flip when a perturbed qual weight
+    moves the matter across the floor's trigger band."""
     rows: list[WeightSensitivityRow] = []
     base_quant_weights = dict(quant_weights)
     base_qual_weights = dict(QUAL_WEIGHTS)
@@ -460,9 +521,11 @@ def _weight_sensitivity_sweep(
             pw = _renormalize(base_quant_weights, name, sign_factor)
             quant_per_iter = _quant_per_iter(quant_arrays, pw)
             qual_subscore_val = _qual_subscore(qual_scores, base_qual_weights)
-            composite_iter = (
-                rubric_config.w_q * quant_per_iter
-                + rubric_config.w_l * qual_subscore_val
+            floor_val = qualitative_support_floor(
+                qual_subscore_val, qual_support_floor
+            )
+            composite_iter = _floored_composite(
+                quant_per_iter, qual_subscore_val, rubric_config, floor_val
             )
             perturbed_composite = float(composite_iter.mean())
             perturbed_verdict = _verdict_for(perturbed_composite, thresholds)
@@ -482,9 +545,11 @@ def _weight_sensitivity_sweep(
             pw = _renormalize(base_qual_weights, factor_key, sign_factor)
             qual_subscore_val = _qual_subscore(qual_scores, pw)
             quant_per_iter = _quant_per_iter(quant_arrays, base_quant_weights)
-            composite_iter = (
-                rubric_config.w_q * quant_per_iter
-                + rubric_config.w_l * qual_subscore_val
+            floor_val = qualitative_support_floor(
+                qual_subscore_val, qual_support_floor
+            )
+            composite_iter = _floored_composite(
+                quant_per_iter, qual_subscore_val, rubric_config, floor_val
             )
             perturbed_composite = float(composite_iter.mean())
             perturbed_verdict = _verdict_for(perturbed_composite, thresholds)

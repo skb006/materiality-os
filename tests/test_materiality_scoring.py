@@ -6,14 +6,17 @@ import pytest
 from pydantic import ValidationError
 
 from materiality_os.materiality import (
+    DEFAULT_QUAL_SUPPORT_FLOOR,
     DEFAULT_RUBRIC_CONFIG,
     DEFAULT_THRESHOLDS,
     QUAL_WEIGHTS,
     QUANT_WEIGHTS,
     RUBRIC_NAME,
+    QualSupportFloor,
     RubricConfig,
     SEVERITY_SCORES,
     Thresholds,
+    qualitative_support_floor,
     score_ale_vs_revenue,
     score_business_interruption_days,
     score_customer_exposure,
@@ -215,6 +218,44 @@ def test_score_business_interruption_days_rejects_negative() -> None:
         score_business_interruption_days(-1.0)
 
 
+# --- Qualitative independent-support floor (v1.3) -------------------------
+def test_qual_support_floor_defaults() -> None:
+    cfg = QualSupportFloor()
+    assert cfg.trigger == 0.60
+    assert cfg.floor == 0.62
+    # Floor must clear the default material cutpoint to be meaningful.
+    assert cfg.floor >= DEFAULT_THRESHOLDS.material
+    assert DEFAULT_QUAL_SUPPORT_FLOOR == cfg
+
+
+def test_qual_support_floor_is_frozen() -> None:
+    with pytest.raises(ValidationError):
+        QualSupportFloor().floor = 0.9  # type: ignore[misc]
+
+
+def test_qualitative_support_floor_activates_at_trigger() -> None:
+    cfg = QualSupportFloor()
+    # Below the trigger: floor inert (returns 0.0, blend governs).
+    assert qualitative_support_floor(0.0, cfg) == 0.0
+    assert qualitative_support_floor(0.599, cfg) == 0.0
+    # At and above the trigger: returns the floor value.
+    assert qualitative_support_floor(0.60, cfg) == cfg.floor
+    assert qualitative_support_floor(0.85, cfg) == cfg.floor
+
+
+def test_qualitative_support_floor_trigger_is_inclusive() -> None:
+    # Boundary is inclusive on the trigger (>=), matching the verdict
+    # boundary convention elsewhere in the rubric.
+    cfg = QualSupportFloor(trigger=0.60, floor=0.62)
+    assert qualitative_support_floor(0.60, cfg) == 0.62
+
+
+def test_qual_support_floor_disabled_when_zero() -> None:
+    # floor=0.0 makes the mechanism inert: max(blend, 0.0) == blend.
+    cfg = QualSupportFloor(floor=0.0)
+    assert qualitative_support_floor(0.9, cfg) == 0.0
+
+
 # --- Default constants ----------------------------------------------------
 def test_default_constants_match_components() -> None:
     # v1.2 calibrated cutpoints; blend stays co-equal (Gerding 2024).
@@ -222,3 +263,6 @@ def test_default_constants_match_components() -> None:
     assert DEFAULT_THRESHOLDS.not_material == 0.50
     assert DEFAULT_RUBRIC_CONFIG.w_q == 0.5
     assert DEFAULT_RUBRIC_CONFIG.w_l == 0.5
+    # v1.3 floor defaults.
+    assert DEFAULT_QUAL_SUPPORT_FLOOR.trigger == 0.60
+    assert DEFAULT_QUAL_SUPPORT_FLOOR.floor == 0.62

@@ -82,8 +82,18 @@ class Thresholds(BaseModel):
     boundary check is inclusive (``composite >= material``) so unh-q1
     lands material as intended, but the buffer is very thin and any
     future score-curve perturbation can flip unh-q1 to not_material and
-    break the gate. This is the binding constraint for any subsequent
-    retune. Match rate: 12/18 raw. Project invariant: no
+    break the gate. This was the binding constraint for the v1.2 retune.
+
+    CALIBRATION (v1.3). The ``QualSupportFloor`` mechanism (see that class)
+    retires the unh-q1 thin-buffer concern: unh-q1's qualitative subscore
+    (0.70) clears the floor trigger (0.60), so its composite is held at the
+    floor value (0.62) rather than its raw 0.6025 — a non-fragile buffer
+    above the 0.60 material cutpoint. The cutpoints themselves are
+    UNCHANGED in v1.3 (material 0.60, not_material 0.50); v1.3 is a
+    factor/blend-curve change, not a cutpoint retune. Match rate rose
+    12/18 → 14/18 (cencora and att_snowflake, both genuinely material on
+    qualitative grounds, lifted out of the under-fire band by the floor).
+    Project invariant unchanged: no
     engine output more material than ground truth (no false-MATERIAL),
     where caesars is the single documented exception pending v1.3
     factor-curve work — see KNOWN_BORDERLINE. The remaining conservative
@@ -137,8 +147,76 @@ class RubricConfig(BaseModel):
         return self
 
 
+class QualSupportFloor(BaseModel):
+    """Qualitative independent-support floor (v1.3 factor-curve work).
+
+    Encodes the holding of the Gerding statement (May 21, 2024) that
+    *qualitative* harm can **independently** support a materiality
+    determination even when the quantitative loss number is bounded. The
+    co-equal linear blend (``w_q * Q + w_l * L``) is an arithmetic mean, so
+    a modest quantitative subscore mathematically *drags down* a strong
+    qualitative subscore — the opposite of "independent support." For an
+    incident whose qualitative case alone reaches the upper band (active
+    follow-on litigation/regulatory exposure plus reputational and
+    customer-relationship harm), the linear mean can land the composite
+    below the material cutpoint purely because the direct loss is small.
+
+    The floor corrects this without disturbing the blend elsewhere:
+
+        composite = max(  w_q * Q + w_l * L ,  floor(L)  )
+
+        floor(L) = ``floor``   when L >= ``trigger``
+                 = 0.0         otherwise   (blend governs, unchanged)
+
+    ``trigger = 0.60`` is the upper qualitative band — solidly above the
+    moderate midpoint (0.50) toward "high" (0.75). It is a round,
+    legally-argued anchor, NOT a value fitted to a fixture: across the
+    18-case calibration corpus every incident whose qualitative subscore
+    reaches 0.60 is material on the public record, and the most
+    qualitatively-serious *non*-material case (Microsoft / Midnight
+    Blizzard) sits at 0.575 — below the trigger — so the floor structurally
+    cannot manufacture a false-MATERIAL from the corpus population. The
+    floor is therefore a one-directional safety mechanism in the
+    conservative direction permitted by the project invariant.
+
+    ``floor = 0.62`` sits just above the default material cutpoint (0.60)
+    so a triggered case clears the verdict line with a small, non-fragile
+    buffer rather than landing on the knife edge. The floor is applied per
+    Monte Carlo iteration, so a floored verdict's MC mass reflects the
+    categorical qualitative rule (loss-draw uncertainty does not unfloor
+    it); the determination flags when the floor is binding so the memo
+    discloses that the composite is qualitative-support-driven rather than
+    a pure blend. See ``docs/CALIBRATION_v1.3_FINDINGS.md``.
+
+    The floor is configurable and may be disabled per matter by setting
+    ``floor = 0.0`` (which makes the mechanism inert: ``max(blend, 0.0)``
+    is the blend). When active, ``floor`` must be >= the material cutpoint
+    in use, else it cannot do its job; ``score_materiality`` enforces this
+    against the matter's Thresholds at call time.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    trigger: float = Field(default=0.60, ge=0.0, le=1.0)
+    floor: float = Field(default=0.62, ge=0.0, le=1.0)
+
+
 DEFAULT_THRESHOLDS: Thresholds = Thresholds()
 DEFAULT_RUBRIC_CONFIG: RubricConfig = RubricConfig()
+DEFAULT_QUAL_SUPPORT_FLOOR: QualSupportFloor = QualSupportFloor()
+
+
+def qualitative_support_floor(
+    qual_subscore: float, cfg: QualSupportFloor = DEFAULT_QUAL_SUPPORT_FLOOR
+) -> float:
+    """Composite floor implied by the qualitative subscore under ``cfg``.
+
+    Returns ``cfg.floor`` when ``qual_subscore >= cfg.trigger`` (the
+    qualitative case independently supports materiality) and ``0.0``
+    otherwise (the linear blend governs, unchanged). See
+    :class:`QualSupportFloor` for the full rationale and anchors.
+    """
+    return cfg.floor if qual_subscore >= cfg.trigger else 0.0
 
 
 # ---------------------------------------------------------------------------

@@ -73,3 +73,29 @@ factor-curve work (customer-exposure vs qual blend), not a cutpoint move.
 Direction of the miss: engine under-flags (NMAT where GT is INDET) -- a
 missed investigation flag, conservative for issuer burden, not for catching
 the incident.
+
+## v1.3 calibration -- SHIPPED (qualitative independent-support floor)
+
+v1.3 changes the blend curve, not the cutpoints: composite = max(w_q*Q +
+w_l*L, floor(L)) where floor(L)=0.62 when qual subscore L>=0.60 (upper band),
+else inert. Encodes Gerding 2024's holding that qualitative harm independently
+supports materiality -- corrects the arithmetic-mean defect where a modest
+quant subscore drags down a strong qual subscore. Cutpoints UNCHANGED
+(material 0.60, not_material 0.50). Result: corpus 12/18 -> 14/18, still zero
+false-MATERIAL. Lifts cencora (L=0.70) and att_snowflake (L=0.65), both
+genuinely material on qualitative grounds, NMAT -> MAT; both removed from
+KNOWN_BORDERLINE so the gate now hard-requires them. Structurally safe: the
+most qualitatively-serious not-material case (microsoft, L=0.575) sits below
+the 0.60 trigger, so the floor cannot manufacture a false-MATERIAL from the
+corpus population. Bonus: retires the v1.2 unh_q1 thin-buffer constraint
+(was clearing 0.60 by 0.0025; now floored to 0.625).
+
+The original v1.3 hypothesis (temper customer-exposure by operational/
+financial impact) was REJECTED: it cannot separate caesars (NMAT) from
+att_snowflake (MAT), which are near-identical on quant and differ only on
+qual. Four misses remain, all documented: frontier (0.539, provably blocked
+-- sits just below caesars 0.541, any lift makes caesars a false-MATERIAL),
+att_73m + unh_feb (qual below trigger; their INDET is quant/info-driven, not
+qual -- the only catching threshold ~0.585 is an overfit, deliberately not
+chased), and caesars (standing documented exception). See
+docs/CALIBRATION_v1.3_FINDINGS.md.

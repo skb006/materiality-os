@@ -233,3 +233,78 @@ def test_rubric_config_override_changes_composite(
         rubric_config=RubricConfig(w_q=0.8, w_l=0.2),
     )
     assert base.score.composite != quant_heavy.score.composite
+
+
+# --- Qualitative independent-support floor (v1.3) -------------------------
+import json
+from pathlib import Path
+
+from materiality_os.materiality import (
+    DEFAULT_THRESHOLDS,
+    QualSupportFloor,
+)
+
+_CORPUS = Path(__file__).resolve().parents[1] / "incidents" / "calibration"
+
+
+def _load_corpus_determination(stem: str, floor: QualSupportFloor | None = None):
+    """Score a committed calibration dossier through the real pipeline."""
+    from materiality_os.cli import IncidentDossier
+
+    dossier = IncidentDossier.model_validate(
+        json.loads((_CORPUS / f"{stem}.json").read_text())
+    )
+    fair = simulate(dossier.fair_inputs, seed=42)
+    kwargs = {} if floor is None else {"qual_support_floor": floor}
+    return score_materiality(dossier.materiality_inputs, fair, **kwargs)
+
+
+def test_floor_lifts_strong_qual_low_quant_case_to_material() -> None:
+    """cencora: genuinely material on qualitative grounds (active
+    litigation/regulatory + relationship harm) but a modest direct loss.
+    The floor must carry it to MATERIAL and flag itself as binding."""
+    det = _load_corpus_determination("cencora_2024")
+    assert det.score.qual_subscore >= 0.60  # upper band — triggers the floor
+    assert det.verdict == "material"
+    assert det.score.qual_support_floor_applied is True
+    # Binding floor pins the headline composite at the floor value.
+    assert det.score.composite == pytest.approx(0.62, abs=1e-9)
+
+
+def test_floor_disabled_reverts_to_blend_verdict() -> None:
+    """With the floor disabled, the same case falls back to the linear
+    blend — proving the floor (not a cutpoint move) is what changes the
+    verdict. cencora's blend lands below the not_material cutpoint."""
+    det = _load_corpus_determination(
+        "cencora_2024", floor=QualSupportFloor(floor=0.0)
+    )
+    assert det.verdict == "not_material"
+    assert det.score.qual_support_floor_applied is False
+
+
+def test_floor_not_binding_when_blend_already_above_it(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    """Scenario A is material on BOTH axes — its linear blend (~0.85)
+    already clears the floor, so the floor is present but not binding and
+    must not be flagged as applied."""
+    det = score_materiality(scenario_a_inputs, scenario_a_fair_result)
+    assert det.score.qual_subscore >= 0.60  # would trigger the floor
+    assert det.verdict == "material"
+    assert det.score.composite > 0.62  # blend, not the floor value
+    assert det.score.qual_support_floor_applied is False
+
+
+def test_floor_below_material_cutpoint_is_rejected(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    """A floor that cannot reach the material cutpoint is a misconfiguration
+    and must fail loud rather than silently under-floor."""
+    with pytest.raises(ValueError, match="must be >= thresholds.material"):
+        score_materiality(
+            scenario_a_inputs,
+            scenario_a_fair_result,
+            qual_support_floor=QualSupportFloor(
+                floor=DEFAULT_THRESHOLDS.material - 0.05
+            ),
+        )

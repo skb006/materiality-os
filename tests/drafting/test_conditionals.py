@@ -205,3 +205,35 @@ def test_scenario_c_item_801_renders_voluntary_disclosure_prose(
     out = _render_item_801(scenario_c_inputs, scenario_c_fair_result)
     assert ITEM_801_VOLUNTARY_PHRASE in out
     assert ITEM_801_MATERIAL_STUB_PHRASE not in out
+
+
+# --- v1.3: qualitative independent-support floor disclosure ---------------
+import json
+from pathlib import Path
+
+from materiality_os.fair import simulate
+
+FLOOR_DISCLOSURE_PHRASE: str = "qualitative independent-support floor"
+_CORPUS = Path(__file__).resolve().parents[2] / "incidents" / "calibration"
+
+
+def test_memo_discloses_floor_when_binding() -> None:
+    """cencora: floor is binding (strong qual, modest loss) → the memo must
+    disclose that the composite is qualitative-support-driven."""
+    from materiality_os.cli import IncidentDossier
+
+    d = IncidentDossier.model_validate(
+        json.loads((_CORPUS / "cencora_2024.json").read_text())
+    )
+    out = _render_memo(d.materiality_inputs, simulate(d.fair_inputs, seed=42))
+    assert FLOOR_DISCLOSURE_PHRASE in out
+
+
+def test_memo_omits_floor_disclosure_when_not_binding(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    """Scenario A triggers the floor (qual in the upper band) but its blend
+    already clears it, so the floor is not binding and must NOT be
+    disclosed as the operative figure."""
+    out = _render_memo(scenario_a_inputs, scenario_a_fair_result)
+    assert FLOOR_DISCLOSURE_PHRASE not in out
