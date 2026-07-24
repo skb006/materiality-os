@@ -42,6 +42,17 @@ uv run matos --incident incidents/scenario_a.json
 
 Produces four files in `outputs/NBR-2026-03-14/`: a board-facing materiality memo, an Item 1.05 8-K draft, an Item 8.01 voluntary-disclosure alternative, and a `render_context.json` snapshot for audit reproducibility.
 
+### Counsel workbench (web UI)
+
+```bash
+uv sync --extra web
+uv run matos-web
+# open http://127.0.0.1:8000
+```
+
+Load a bundled calibration dossier (or paste JSON), run the deterministic
+engine, and inspect the memo / Item 1.05 / Item 8.01 drafts in the browser.
+
 The CLI writes four files to `outputs/<incident-id>/`:
 
 | File | Audience |
@@ -88,8 +99,9 @@ Northbridge Industrial Holdings fixture used in the test suite.
 
 ## Non-goals (v1.0)
 
-- No FastAPI endpoints, no React UI, no database persistence beyond
-  local JSON, no real SEC EDGAR integration, no authentication.
+- No multi-tenant SaaS, no database persistence beyond local JSON, no real
+  SEC EDGAR integration, no authentication. The optional ``web`` extra
+  serves a local counsel workbench (FastAPI) for demos — not a hosted product.
 - Every draft must be reviewed by an attorney before any external use.
 
 [^gerding]: Erik Gerding, *Disclosure of Cybersecurity Incidents

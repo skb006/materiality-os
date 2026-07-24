@@ -31,9 +31,16 @@ demo = [
     "ipykernel>=6.29",
     "pandas>=2.2",
 ]
+web = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.12",
+    "httpx>=0.27",
+]
 
 [project.scripts]
 matos = "materiality_os.cli:main"
+matos-web = "materiality_os.api:main"
 
 [dependency-groups]
 dev = [
