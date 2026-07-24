@@ -16,6 +16,7 @@ COMPOSITE FORMULA
     composite = max(
         w_q * quant_subscore + w_l * qual_subscore,   # co-equal blend
         qualitative_support_floor(qual_subscore),      # v1.3 floor
+        operational_support_floor(...),                # v1.5 ops floor
     )
 
     where w_q, w_l live on RubricConfig (default 0.5 / 0.5 per Gerding
@@ -45,21 +46,26 @@ COMPOSITE FORMULA
     (qual_support_floor_applied) so the memo discloses that the composite
     is qualitative-support-driven rather than a pure blend.
 
+    The OPERATIONAL INDEPENDENT-SUPPORT FLOOR (v1.5) is the third term.
+    For zero-PII ops / vendor-disruption matters (customers_exposed == 0),
+    multi-week business interruption can independently support
+    materiality even when ALE/revenue is modest — the public disclosure
+    fact is duration, not headcount. Soft INDET floor at BI>=12d;
+    material floor at BI>=14d with Q>=0.50 (or BI>=12d with Q>=0.60).
+    See OpsSupportFloor and docs/CALIBRATION_v1.5_FINDINGS.md.
+
 ========================================================================
 QUANTITATIVE WEIGHTS (sum = 1.0)
 ========================================================================
 
-ALE-vs-revenue (0.40)
-    The largest single quant weight. Anchored to SAB 99's traditional
+ALE-vs-revenue (0.37)
+    Still the largest single quant weight. Anchored to SAB 99's traditional
     materiality reference point: items reaching 5% of an income-statement
     benchmark are presumptively material. Annualized expected loss (ALE)
     measured against revenue is the headline number disclosure committees
-    discuss on the next earnings call whether or not it triggers 8-K. We
-    weight it most heavily because (a) it is the most defensible
-    quantitative anchor in active SEC enforcement practice, and (b) it
-    survives the qualitative overlay better than narrower ratios: even an
-    incident with low reputational impact is material if it costs 5% of
-    revenue.
+    discuss on the next earnings call whether or not it triggers 8-K. v1.5
+    trims 0.40→0.37 to fund the BI uplift below without changing the
+    regulatory slot.
 
 Regulatory fine exposure (0.25)
     Distinct from ALE because fines are not always captured in FAIR's
@@ -72,26 +78,19 @@ Regulatory fine exposure (0.25)
     bounded. Scored against net income because fines hit the income
     statement directly and SAB 99's 5%-of-NI anchor applies cleanly.
 
-Customer count exposed (0.20)
-    Independent of the financial loss number. A breach affecting 25% of
-    customers is presumptively material on relationship and notification
-    grounds even when the dollar loss is modest — every major state
-    breach-notification statute uses an exposure-count trigger (typically
-    500 records minimum), and customer churn following large exposure
-    events is empirically larger than churn following large-loss-low-
-    exposure events. Weighted at 20% rather than 25% because customer
-    relationship harm is also partially captured on the qualitative side
-    (customer_vendor_relationships) — we avoid double-counting.
+Customer count exposed (0.16)
+    Independent of the financial loss number. v1.5 trims 0.20→0.16 and
+    desaturates the score curve so headcount fraction alone cannot
+    dominate the quant subscore (caesars 63% PII was over-driving INDET).
+    Relationship harm remains partially on the qualitative side
+    (customer_vendor_relationships).
 
-Business-interruption days (0.15)
-    The smallest quant weight because business-interruption cost is
-    partially captured by FAIR's primary loss magnitude (direct downtime
-    cost) and partially by the customer-relationship qualitative
-    (extended outages drive churn). We surface BI as its own factor
-    nonetheless because duration is a discrete public fact that drives
-    disclosure visibility and timing: a 7-day outage is news in a way
-    that an equivalent-cost 12-hour outage is not. Breakpoints
-    (1/3/7/14/30 days) anchor to common SLA tiers and recent precedent.
+Business-interruption days (0.22)
+    v1.5 raises 0.15→0.22: for zero-PII ops / vendor incidents duration is
+    the discrete public disclosure fact. Partially captured by FAIR primary
+    loss and the customer-relationship qualitative, but the applicable-quant
+    renorm previously over-weighted ALE. Breakpoints (1/3/7/14/30 days)
+    unchanged.
 
 ========================================================================
 QUALITATIVE WEIGHTS (sum = 1.0) — per Gerding May 21, 2024 statement
@@ -157,10 +156,14 @@ RUBRIC_NAME: str = "default.v1"
 # orchestrator can iterate and the weight-sensitivity sweep can perturb
 # each weight by name.
 _QUANT_WEIGHTS_RAW: dict[str, float] = {
-    "ale_vs_revenue": 0.40,
+    # v1.5: modest BI uplift (0.15→0.22) with ale/cust trimmed so sum stays
+    # 1.0. Duration is the public disclosure fact for zero-PII ops / vendor
+    # incidents; the applicable-quant renorm previously over-weighted ALE.
+    # See docs/CALIBRATION_v1.5_FINDINGS.md.
+    "ale_vs_revenue": 0.37,
     "regulatory_fine_exposure": 0.25,
-    "customer_count_exposed": 0.20,
-    "business_interruption_days": 0.15,
+    "customer_count_exposed": 0.16,
+    "business_interruption_days": 0.22,
 }
 QUANT_WEIGHTS: "MappingProxyType[str, float]" = MappingProxyType(
     _QUANT_WEIGHTS_RAW

@@ -151,7 +151,9 @@
       )
       .join("");
 
-    if (payload.qual_support_floor_applied) {
+    if (payload.ops_support_floor_applied) {
+      setStatus("Operational independent-support floor is binding on this matter.");
+    } else if (payload.qual_support_floor_applied) {
       setStatus("Qualitative independent-support floor is binding on this matter.");
     } else {
       setStatus(`Rendered under ${payload.rubric_name}.`);

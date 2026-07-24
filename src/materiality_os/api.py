@@ -87,6 +87,7 @@ class RunResponse(BaseModel):
     n_iterations: int
     rubric_name: str
     qual_support_floor_applied: bool
+    ops_support_floor_applied: bool = False
     verdict_phrase: str
     memo_md: str
     item_105_md: str
@@ -209,6 +210,7 @@ def _score(
         n_iterations=det.fair_n_iterations,
         rubric_name=det.score.rubric_name,
         qual_support_floor_applied=det.score.qual_support_floor_applied,
+        ops_support_floor_applied=det.score.ops_support_floor_applied,
         verdict_phrase=ctx.verdict_phrase,
         memo_md=memo_md,
         item_105_md=item_105_md,

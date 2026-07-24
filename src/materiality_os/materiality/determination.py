@@ -32,13 +32,16 @@ from .inputs import (
     QualitativeFactor,
 )
 from .scoring import (
+    DEFAULT_OPS_SUPPORT_FLOOR,
     DEFAULT_QUAL_SUPPORT_FLOOR,
     DEFAULT_RUBRIC_CONFIG,
     DEFAULT_THRESHOLDS,
     SEVERITY_SCORES,
+    OpsSupportFloor,
     QualSupportFloor,
     RubricConfig,
     Thresholds,
+    operational_support_floor,
     qualitative_support_floor,
     score_ale_vs_revenue,
     score_business_interruption_days,
@@ -122,6 +125,9 @@ class MaterialityScore(BaseModel):
     # alone fell below it. Surfaced so the memo can disclose that the
     # determination is qualitative-support-driven rather than a pure blend.
     qual_support_floor_applied: bool = False
+    # v1.5: True when the operational independent-support floor is the
+    # binding floor (zero-PII ops / vendor disruption with multi-week BI).
+    ops_support_floor_applied: bool = False
 
 
 class WeightSensitivityRow(BaseModel):
@@ -198,19 +204,18 @@ def _floored_composite(
     quant_per_iter: np.ndarray,
     qual_subscore_val: float,
     rubric_config: RubricConfig,
-    floor_val: float,
+    floor_val: float | np.ndarray,
 ) -> np.ndarray:
-    """Per-iter composite = max(linear blend, qualitative-support floor).
+    """Per-iter composite = max(linear blend, combined support floor).
 
-    ``floor_val`` is a scalar (the qualitative subscore does not vary per
-    MC iteration), so the floor clamps the per-iter loss-driven composite
-    from below wherever the linear blend dips under it — see
-    :class:`~materiality_os.materiality.scoring.QualSupportFloor`."""
+    ``floor_val`` may be a scalar (qual-only) or a per-iter array when the
+    operational floor depends on the MC-propagated quant subscore.
+    """
     linear = (
         rubric_config.w_q * quant_per_iter
         + rubric_config.w_l * qual_subscore_val
     )
-    if floor_val <= 0.0:
+    if isinstance(floor_val, (int, float)) and float(floor_val) <= 0.0:
         return linear
     return np.maximum(linear, floor_val)
 
@@ -221,14 +226,16 @@ def score_materiality(
     rubric_config: RubricConfig = DEFAULT_RUBRIC_CONFIG,
     thresholds: Thresholds = DEFAULT_THRESHOLDS,
     qual_support_floor: QualSupportFloor = DEFAULT_QUAL_SUPPORT_FLOOR,
+    ops_support_floor: OpsSupportFloor = DEFAULT_OPS_SUPPORT_FLOOR,
 ) -> Determination:
     """Run the default.v1 rubric, propagating FAIR loss uncertainty
     through to the per-iteration composite, and return a Determination.
 
-    The qualitative independent-support floor (v1.3) clamps the composite
-    from below when the qualitative subscore reaches the upper band — see
-    :class:`~materiality_os.materiality.scoring.QualSupportFloor`. Pass
-    ``QualSupportFloor(floor=0.0)`` to disable it for a matter.
+    Two independent-support floors may raise the composite above the linear
+    blend: the qualitative floor (v1.3) and the operational floor (v1.5) for
+    pure BI / no-customer-exposure incidents. The effective floor is the
+    max of the two. Pass ``QualSupportFloor(floor=0.0)`` /
+    ``OpsSupportFloor(soft_floor=0.0, material_floor=0.0)`` to disable.
 
     Requires fair_result.samples to be present — the MC propagation
     reads the per-iter loss array directly. Callers that have already
@@ -246,6 +253,13 @@ def score_materiality(
         raise ValueError(
             "qual_support_floor.floor must be >= thresholds.material when "
             f"active; got floor={qual_support_floor.floor}, "
+            f"material={thresholds.material}"
+        )
+    if 0.0 < ops_support_floor.material_floor < thresholds.material:
+        raise ValueError(
+            "ops_support_floor.material_floor must be >= thresholds.material "
+            f"when active; got material_floor="
+            f"{ops_support_floor.material_floor}, "
             f"material={thresholds.material}"
         )
 
@@ -267,22 +281,35 @@ def score_materiality(
     # --- Baseline composite ------------------------------------------------
     quant_per_iter = _quant_per_iter(quant_arrays, quant_weights)
     qual_subscore_val = _qual_subscore(qual_scores, QUAL_WEIGHTS)
-    floor_val = qualitative_support_floor(qual_subscore_val, qual_support_floor)
+    qual_floor = qualitative_support_floor(
+        qual_subscore_val, qual_support_floor
+    )
+    ops_floor = operational_support_floor(
+        customers_exposed=incident.customers_exposed,
+        bi_days=incident.business_interruption_days,
+        quant_subscore=quant_per_iter,
+        cfg=ops_support_floor,
+    )
+    floor_val = np.maximum(qual_floor, ops_floor)
     composite_per_iter = _floored_composite(
         quant_per_iter, qual_subscore_val, rubric_config, floor_val
     )
     composite = float(composite_per_iter.mean())
     verdict = _verdict_for(composite, thresholds)
-    # The floor is "binding" when, at the point estimate, the linear blend
-    # alone would have fallen below it. Compared at the mean so the flag
-    # matches the headline composite the memo renders.
+    # Floors are "binding" when, at the point estimate, the linear blend
+    # alone would have fallen below them. Compared at the mean so the flags
+    # match the headline composite the memo renders.
     linear_mean = float(
         (
             rubric_config.w_q * quant_per_iter
             + rubric_config.w_l * qual_subscore_val
         ).mean()
     )
-    floor_applied = floor_val > linear_mean
+    floor_mean = float(np.asarray(floor_val).mean())
+    floor_applied = floor_mean > linear_mean
+    ops_mean = float(np.asarray(ops_floor).mean())
+    qual_floor_applied = floor_applied and float(qual_floor) >= ops_mean
+    ops_floor_applied = floor_applied and ops_mean > float(qual_floor)
 
     # --- MC verdict probabilities ------------------------------------------
     p_material_mc = float(np.mean(composite_per_iter >= thresholds.material))
@@ -312,6 +339,9 @@ def score_materiality(
         rubric_config=rubric_config,
         thresholds=thresholds,
         qual_support_floor=qual_support_floor,
+        ops_support_floor=ops_support_floor,
+        customers_exposed=incident.customers_exposed,
+        bi_days=incident.business_interruption_days,
     )
 
     quant_subscore = float(quant_per_iter.mean())
@@ -324,7 +354,8 @@ def score_materiality(
         determination=verdict,
         thresholds=thresholds,
         rubric_config=rubric_config,
-        qual_support_floor_applied=floor_applied,
+        qual_support_floor_applied=qual_floor_applied,
+        ops_support_floor_applied=ops_floor_applied,
     )
     return Determination(
         score=score,
@@ -490,6 +521,9 @@ def _weight_sensitivity_sweep(
     rubric_config: RubricConfig,
     thresholds: Thresholds,
     qual_support_floor: QualSupportFloor,
+    ops_support_floor: OpsSupportFloor,
+    customers_exposed: int,
+    bi_days: float,
 ) -> list[WeightSensitivityRow]:
     """Sweep each *applicable* sub-weight ±20% and report whether the
     verdict would flip. Rows = 2 × (applicable quant weights + 4 qual
@@ -499,11 +533,11 @@ def _weight_sensitivity_sweep(
     only the factors that bear on it. Each row recomputes the composite
     from cached per-component arrays (no new MC run); within-group
     renormalization preserves sum-to-1.0 so the perturbed rubric stays
-    interpretable. The qualitative independent-support floor is applied to
-    every perturbed composite — for qual-weight rows the perturbation
-    changes the qualitative subscore and hence whether the floor triggers,
-    so the sweep correctly reports a flip when a perturbed qual weight
-    moves the matter across the floor's trigger band."""
+    interpretable. Both independent-support floors (qual v1.3, ops v1.5)
+    are applied to every perturbed composite — for qual-weight rows the
+    perturbation can change whether the qual floor triggers; for
+    quant-weight rows the ops floor can change with the quant subscore.
+    """
     rows: list[WeightSensitivityRow] = []
     base_quant_weights = dict(quant_weights)
     base_qual_weights = dict(QUAL_WEIGHTS)
@@ -516,9 +550,16 @@ def _weight_sensitivity_sweep(
             pw = _renormalize(base_quant_weights, name, sign_factor)
             quant_per_iter = _quant_per_iter(quant_arrays, pw)
             qual_subscore_val = _qual_subscore(qual_scores, base_qual_weights)
-            floor_val = qualitative_support_floor(
+            qual_floor = qualitative_support_floor(
                 qual_subscore_val, qual_support_floor
             )
+            ops_floor = operational_support_floor(
+                customers_exposed=customers_exposed,
+                bi_days=bi_days,
+                quant_subscore=quant_per_iter,
+                cfg=ops_support_floor,
+            )
+            floor_val = np.maximum(qual_floor, ops_floor)
             composite_iter = _floored_composite(
                 quant_per_iter, qual_subscore_val, rubric_config, floor_val
             )
@@ -540,9 +581,16 @@ def _weight_sensitivity_sweep(
             pw = _renormalize(base_qual_weights, factor_key, sign_factor)
             qual_subscore_val = _qual_subscore(qual_scores, pw)
             quant_per_iter = _quant_per_iter(quant_arrays, base_quant_weights)
-            floor_val = qualitative_support_floor(
+            qual_floor = qualitative_support_floor(
                 qual_subscore_val, qual_support_floor
             )
+            ops_floor = operational_support_floor(
+                customers_exposed=customers_exposed,
+                bi_days=bi_days,
+                quant_subscore=quant_per_iter,
+                cfg=ops_support_floor,
+            )
+            floor_val = np.maximum(qual_floor, ops_floor)
             composite_iter = _floored_composite(
                 quant_per_iter, qual_subscore_val, rubric_config, floor_val
             )

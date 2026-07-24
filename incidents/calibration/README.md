@@ -65,9 +65,10 @@ pytest -s tests/test_calibration_corpus.py
 `GATING = True`: every case must match ground truth, except entries in
 `KNOWN_BORDERLINE` (allowed only at-or-below GT; never false-MATERIAL).
 
-v1.4 expansion raw match: **17/24**; three new conservative under-fires
-(`krispy_kreme_2024`, `sonic_automotive_2024`, `autonation_2024`) are listed
-in `KNOWN_BORDERLINE`. Still **zero false-MATERIAL**.
+v1.5 factor work (cust desaturation + ops floor): raw match **21/24**.
+Residual borderline under-fires: `frontier_2024`, `att_73m_2024`,
+`unitedhealth_2024_feb`. Still **zero false-MATERIAL**. See
+`docs/CALIBRATION_v1.5_FINDINGS.md`.
 
 ## Provenance & ethics
 

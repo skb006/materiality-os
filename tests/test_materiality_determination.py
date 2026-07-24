@@ -337,3 +337,27 @@ def test_floor_below_material_cutpoint_is_rejected(
                 floor=DEFAULT_THRESHOLDS.material - 0.05
             ),
         )
+
+
+def test_ops_floor_lifts_zero_pii_ops_material_case() -> None:
+    """Krispy Kreme: zero-PII multi-week BI Item 1.05. Ops floor must
+    carry it to MATERIAL and flag itself as binding."""
+    det = _load_corpus_determination("krispy_kreme_2024")
+    assert det.score.ops_support_floor_applied is True
+    assert det.verdict == "material"
+    assert det.score.composite == pytest.approx(0.62, abs=1e-9)
+
+
+def test_ops_floor_material_floor_below_cutpoint_rejected(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    from materiality_os.materiality import OpsSupportFloor
+
+    with pytest.raises(ValueError, match="ops_support_floor.material_floor"):
+        score_materiality(
+            scenario_a_inputs,
+            scenario_a_fair_result,
+            ops_support_floor=OpsSupportFloor(
+                material_floor=DEFAULT_THRESHOLDS.material - 0.05
+            ),
+        )
