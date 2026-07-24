@@ -25,7 +25,7 @@
     <section class="panel input-panel" aria-labelledby="input-heading">
       <header class="panel-head">
         <h1 id="input-heading">Incident dossier</h1>
-        <p>Load a bundled sample or paste a schema-valid <code>IncidentDossier</code> JSON.</p>
+        <p>Load a bundled sample, upload a JSON file, or paste a schema-valid <code>IncidentDossier</code>.</p>
       </header>
 
       <label class="field">
@@ -36,8 +36,13 @@
       </label>
 
       <label class="field">
+        <span>Upload JSON</span>
+        <input id="dossier-file" type="file" accept="application/json,.json" />
+      </label>
+
+      <label class="field">
         <span>Dossier JSON</span>
-        <textarea id="dossier-json" spellcheck="false" rows="16" placeholder='{ "materiality_inputs": { … }, "fair_inputs": { … } }'></textarea>
+        <textarea id="dossier-json" spellcheck="false" rows="14" placeholder='{ "materiality_inputs": { … }, "fair_inputs": { … } }'></textarea>
       </label>
 
       <div class="controls">
@@ -46,10 +51,17 @@
           <input id="seed" type="number" value="42" min="0" />
         </label>
         <label class="field inline">
-          <span>MC iterations</span>
-          <input id="iterations" type="number" value="10000" min="1000" max="50000" step="1000" />
+          <span>MC profile</span>
+          <select id="iter-preset">
+            <option value="10000" selected>Demo — 10,000</option>
+            <option value="50000">Audit — 50,000 (CLI default)</option>
+          </select>
         </label>
+      </div>
+
+      <div class="controls actions">
         <button type="button" id="run-btn" class="cta">Run determination</button>
+        <button type="button" id="zip-btn" class="cta ghost" disabled>Download drafts ZIP</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
@@ -62,6 +74,8 @@
         </div>
         <div id="verdict-badge" class="verdict-badge"></div>
       </header>
+
+      <div id="gt-compare" class="gt-compare" hidden></div>
 
       <p class="verdict-phrase" id="verdict-phrase"></p>
 

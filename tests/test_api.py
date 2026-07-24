@@ -40,9 +40,34 @@ def test_run_scenario_a(client: TestClient) -> None:
     assert body["attorney_review_required"] is True
     assert "ATTORNEY REVIEW REQUIRED" in body["memo_md"] or "material" in body["memo_md"].lower()
     assert body["p_material_pct"]
+    assert body["ground_truth"] is None
+
+
+def test_run_corpus_includes_ground_truth(client: TestClient) -> None:
+    res = client.post(
+        "/api/run",
+        json={"dossier_id": "unfi_2025", "seed": 42, "n_iterations": 2000},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["ground_truth"] == "material"
+    assert body["matches_ground_truth"] is True
+    assert body["verdict"] == "material"
+
+
+def test_run_zip_returns_archive(client: TestClient) -> None:
+    res = client.post(
+        "/api/run/zip",
+        json={"dossier_id": "scenario_a", "seed": 42, "n_iterations": 2000},
+    )
+    assert res.status_code == 200, res.text
+    assert res.headers["content-type"].startswith("application/zip")
+    assert res.content[:2] == b"PK"
 
 
 def test_workbench_html_served(client: TestClient) -> None:
     res = client.get("/")
     assert res.status_code == 200
     assert b"Materiality OS" in res.content
+    assert b"Download drafts ZIP" in res.content
+    assert b"Upload JSON" in res.content
