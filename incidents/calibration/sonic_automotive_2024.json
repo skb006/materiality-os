@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Sonic Automotive, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination \u2014 CDK Global Cybersecurity Incident, 2024-06-19"
+    },
+    "incident": {
+      "entity_name": "Sonic Automotive, Inc.",
+      "ticker": "SAH",
+      "annual_revenue_usd": 14325600000.0,
+      "net_income_usd": 180000000.0,
+      "total_customer_count": 2500000,
+      "customers_exposed": 0,
+      "business_interruption_days": 20.0,
+      "incident_summary": "Beginning 2024-06-19 Sonic lost access to CDK Global\u2013hosted dealer management (DMS), CRM, and related sales/inventory/accounting systems due to the CDK ransomware incident. Sonic filed Item 8.01 on June 21, then escalated to Item 1.05 on July 5 after concluding the outage was reasonably likely to materially impact Q2 2024 results (slower vehicle sales). An Aug 5 8-K/A quantified ~$0.64 adverse GAAP diluted EPS impact for Q2 (~$30M pretax order-of-magnitude). Systems restored; Company does not expect further material ongoing impact beyond Q2.",
+      "incident_date": "2024-06-19"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "moderate",
+          "evidence_notes": "Part of widely covered CDK Global dealer outage cluster; Sonic's own 1.05 escalation distinguished it among dealers that stayed on 8.01 only.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "high",
+          "evidence_notes": "Core DMS/CRM offline for weeks impaired retail sales, F&I, and service scheduling across franchised dealerships; customer-facing transaction friction documented in filing.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Temporary sales-rate disadvantage vs. dealers on alternate DMS stacks during June\u2013July outage window; no Sonic-proprietary data exfiltration disclosed.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "low",
+          "evidence_notes": "Third-party vendor incident; no Sonic consumer PII breach notifications disclosed; litigation risk primarily commercial/vendor rather than consumer class action at filing time.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "As previously disclosed, Sonic Automotive, Inc. has experienced disruptions since June 19, 2024 in its access to certain information systems provided by CDK Global due to a cybersecurity incident experienced by CDK. The affected systems include the Company's dealer management system, customer relationship management system, and other systems that support sales, inventory and accounting functions. Based on the information available, the Company concluded that the Incident is reasonably likely to have a material impact on the Company's results of operations for the second fiscal quarter ended June 30, 2024 due to, among other things, a slower rate of vehicle sales during the period since June 19, 2024."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 25000000.0,
+      "most_likely": 30000000.0,
+      "max": 45000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Sonic Automotive CDK vendor incident. LEF=1. Primary loss anchored to ~$0.64 Q2 EPS hit (~$30M pretax order of magnitude per 8-K/A); min $25M / max $45M bracket uncertainty before recoveries."
+  }
+}

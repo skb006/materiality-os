@@ -1,0 +1,11 @@
+{
+  "incident_file": "unfi_2025.json",
+  "expected_verdict": "material",
+  "actual_filing": "Form 8-K disclosing incident ~June 9, 2025; Form 8-K Item 1.05 filed ~June 21\u201326, 2025 (accession 0001020859-25-000036). July 2025 outlook update: $350\u2013400M FY2025 sales impact; $50\u201360M net income; $40\u201350M adjusted EBITDA (pre-insurance).",
+  "public_sources": [
+    "United Natural Foods, Inc., Form 8-K (Item 1.05), filed June 2025 \u2014 https://www.sec.gov/Archives/edgar/data/1020859/000102085925000036/unfi-20250621.htm",
+    "SecurityWeek / company outlook update July 16, 2025 \u2014 quantified sales and EBITDA impacts.",
+    "Reuters, June 9, 2025 \u2014 initial operational disruption coverage."
+  ],
+  "rationale": "Ground truth is MATERIAL. Large-scale grocery distribution outage with quantified hundreds of millions in sales impact and tens of millions in earnings impact; Item 1.05 filed after initial voluntary disclosure. Zero PII \u2014 tests operational/supply-chain materiality path (Clorox-class)."
+}

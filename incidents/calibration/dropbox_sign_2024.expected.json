@@ -1,0 +1,11 @@
+{
+  "incident_file": "dropbox_sign_2024.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K Item 1.05 filed May 1, 2024 (accession 0001467623-24-000024) while stating the incident was NOT reasonably likely to be material \u2014 early-rule Item 1.05 anti-pattern later addressed by Gerding May 21, 2024 statement.",
+  "public_sources": [
+    "Dropbox, Inc., Form 8-K (Item 1.05), filed May 1, 2024 \u2014 https://www.sec.gov/Archives/edgar/data/1467623/000146762324000024/dbx-20240429.htm",
+    "Dropbox Sign blog \u2014 incident FAQ and remediation steps.",
+    "Erik Gerding, SEC Corp Fin statement (May 21, 2024) \u2014 Item 1.05 reserved for material determinations."
+  ],
+  "rationale": "Ground truth is NOT MATERIAL per the Company's own contemporaneous determination. Large Sign-user credential exposure without ops outage or financial-impact claim. Useful contrast case: high customer_count_exposed with low BI/ALE should not alone force MATERIAL if qualitative/financial harm is bounded."
+}

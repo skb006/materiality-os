@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, United Natural Foods, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination \u2014 Cybersecurity Incident, 2025-06-05"
+    },
+    "incident": {
+      "entity_name": "United Natural Foods, Inc.",
+      "ticker": "UNFI",
+      "annual_revenue_usd": 30980000000.0,
+      "net_income_usd": 50000000.0,
+      "total_customer_count": 30000,
+      "customers_exposed": 0,
+      "business_interruption_days": 14.0,
+      "incident_summary": "On 2025-06-05 UNFI detected unauthorized activity on certain IT systems and proactively took systems offline, temporarily impairing order fulfillment and distribution to grocery customers (including Whole Foods). Initial Item 8.01/7.01-style disclosure June 9; Item 1.05 filed June 21\u201326 window stating material impact on Q4 FY2025 net income and adjusted EBITDA reasonably likely. July update estimated $350\u2013400M FY2025 net sales impact, $50\u201360M net income impact, $40\u201350M adjusted EBITDA impact (before anticipated insurance). No consumer PII/PHI breach notifications.",
+      "incident_date": "2025-06-05"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "high",
+          "evidence_notes": "Major national coverage (Reuters, trade press) tying outage to Whole Foods / supermarket shelf gaps; high-visibility supply-chain disruption narrative.",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "severe",
+          "evidence_notes": "Core order-fulfillment and invoicing offline impaired service to ~30k customer locations; reduced sales volume and elevated cost-to-serve during recovery; retailer relationship strain documented in press.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "moderate",
+          "evidence_notes": "Temporary share risk to competing distributors during fulfillment outage; Company stated no expected meaningful impact beyond Q4 FY2025 aside from insurance.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "low",
+          "evidence_notes": "No consumer PII/PHI notifications; incident framed as operational IT compromise; regulatory fine risk low at disclosure window.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On June 5, 2025, United Natural Foods, Inc. became aware of unauthorized activity on certain information technology systems. The Company promptly activated its incident response plan and implemented containment measures, including proactively taking certain systems offline, which temporarily impacted the Company's ability to fulfill and distribute customer orders. The Company does not anticipate sending notifications to individual consumers because the incident did not involve a breach of personal information or protected health information. Based on information currently available, management believes the incident is reasonably likely to have a material impact on the Company's net income/(loss) and adjusted EBITDA for the fourth fiscal quarter of 2025 compared to internal projections prior to the incident."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 40000000.0,
+      "most_likely": 55000000.0,
+      "max": 80000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "UNFI June 2025 Item 1.05. LEF=1. Primary loss uses net-income impact band $50\u201360M (most-likely $55M) rather than gross sales $350\u2013400M; min $40M (adj EBITDA floor) / max $80M before insurance recovery."
+  }
+}

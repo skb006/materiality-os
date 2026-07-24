@@ -1,0 +1,9 @@
+{
+  "incident_file": "dicks_2024.json",
+  "expected_verdict": "not_material",
+  "actual_filing": "Form 8-K Item 8.01 filed Aug 28, 2024 (accession 0001089063-24-000104) expressly stating the incident is not material; no subsequent Item 1.05.",
+  "public_sources": [
+    "Dick's Sporting Goods, Inc., Form 8-K (Item 8.01), filed Aug 28, 2024 \u2014 https://www.sec.gov/Archives/edgar/data/1089063/000108906324000104/dks-20240821.htm"
+  ],
+  "rationale": "Ground truth is NOT MATERIAL. Post-Gerding voluntary Item 8.01 with express not-material determination, zero reported BI, and no Item 1.05 follow-on. Low-end anchor complementary to Prudential (which used Item 1.05 for a not-material call)."
+}

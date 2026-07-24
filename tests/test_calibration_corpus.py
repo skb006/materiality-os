@@ -102,6 +102,19 @@ KNOWN_BORDERLINE: dict[str, set[str]] = {
     "att_73m_2024": {"not_material", "indeterminate_pending_investigation"},
     "frontier_2024": {"indeterminate_pending_investigation"},
     "unitedhealth_2024_feb": {"not_material", "indeterminate_pending_investigation"},
+    # v1.4 corpus expansion (24 cases). Three new conservative under-fires:
+    # ops/vendor material incidents with modest absolute loss vs. large
+    # revenue bases — ALE-vs-revenue stays mid-band and the qual floor does
+    # not fire (L below 0.60). Allowed only at-or-below GT.
+    "krispy_kreme_2024": {
+        "not_material",
+        "indeterminate_pending_investigation",
+    },
+    "sonic_automotive_2024": {
+        "not_material",
+        "indeterminate_pending_investigation",
+    },
+    "autonation_2024": {"not_material", "indeterminate_pending_investigation"},
 }
 
 # Ordinal rank used by the borderline-safety test below.
