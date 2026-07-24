@@ -19,7 +19,7 @@ from .pert import PERTEstimate
 class FAIRInputs(BaseModel):
     """Container for the four FAIR PERT inputs plus optional metadata."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     threat_event_frequency: PERTEstimate = Field(
         description="Attempts per year by the threat community against the asset."

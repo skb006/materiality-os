@@ -90,6 +90,35 @@ def test_score_materiality_is_deterministic(
     assert d1.composite_score_mc_p5_p95 == d2.composite_score_mc_p5_p95
 
 
+def test_regulatory_limb_is_deterministic_under_fair_seed(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    """Regulatory PERT sampling must follow fair_seed + 1, not process
+    hash() — identical FAIR seed ⇒ bit-identical regulatory score arrays."""
+    from materiality_os.materiality.determination import (
+        _build_quant_component_arrays,
+    )
+
+    loss = scenario_a_fair_result.samples
+    n = scenario_a_fair_result.n_iterations
+    seed = scenario_a_fair_result.seed
+    a = _build_quant_component_arrays(
+        loss, n, scenario_a_inputs, fair_seed=seed
+    )
+    b = _build_quant_component_arrays(
+        loss, n, scenario_a_inputs, fair_seed=seed
+    )
+    assert (a["regulatory_fine_exposure"] == b["regulatory_fine_exposure"]).all()
+    # A different seed must change the regulatory limb (otherwise the seed
+    # is not threaded through).
+    c = _build_quant_component_arrays(
+        loss, n, scenario_a_inputs, fair_seed=seed + 99
+    )
+    assert not (
+        a["regulatory_fine_exposure"] == c["regulatory_fine_exposure"]
+    ).all()
+
+
 # --- Scenario verdict bands -----------------------------------------------
 def test_scenario_a_verdict_is_material(
     scenario_a_inputs, scenario_a_fair_result

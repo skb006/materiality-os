@@ -12,7 +12,7 @@ pp. 405-407 (PERT and modified PERT formulations).
 from __future__ import annotations
 
 import numpy as np
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.stats import beta as scipy_beta
 
 DEFAULT_LAMBDA: float = 4.0
@@ -25,6 +25,8 @@ class PERTEstimate(BaseModel):
     semantic bounds (e.g., vulnerability in [0, 1]) are enforced by the
     container that owns this estimate, not here.
     """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     min: float = Field(ge=0.0, description="Lower bound of the estimate.")
     most_likely: float = Field(ge=0.0, description="Modal value.")

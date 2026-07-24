@@ -224,10 +224,15 @@ class MemoMetadata(BaseModel):
     is baked into the default value to match the locked decision that all
     three placeholder tags render bold for visual scanning.
 
-    The trailing underscore on ``from_`` avoids the Python ``from`` keyword.
+    The Python attribute is ``from_`` (``from`` is reserved); JSON uses
+    the alias ``from`` for on-disk dossiers and dumps.
     """
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        populate_by_name=True,
+    )
 
     to: str = Field(
         default="**[TO BE CONFIRMED]**",
@@ -237,8 +242,11 @@ class MemoMetadata(BaseModel):
     )
     from_: str = Field(
         default="**[TO BE CONFIRMED]**",
+        alias="from",
+        serialization_alias="from",
         description="Memo author / engagement team. Trailing underscore "
-        "on the Python attribute because `from` is reserved.",
+        "on the Python attribute because `from` is reserved; JSON key "
+        "is `from`.",
     )
     re: str = Field(
         default="**[TO BE CONFIRMED]**",

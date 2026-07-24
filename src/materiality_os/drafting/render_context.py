@@ -23,13 +23,14 @@ from materiality_os.materiality import (
     GerdingFactor,
     MaterialityInputs,
     QUAL_WEIGHTS,
-    QUANT_WEIGHTS,
     SEVERITY_SCORES,
     score_ale_vs_revenue,
     score_business_interruption_days,
     score_customer_exposure,
     score_regulatory_fine,
 )
+from materiality_os.materiality.determination import applicable_quant_weights
+from materiality_os.formatting import format_probability_pct
 
 from .placeholders import (
     ATTORNEY_REVIEW,
@@ -243,8 +244,12 @@ def _format_dollars_rounded(amount: float) -> str:
 
 
 def _format_date_long(d: date) -> str:
-    """``March 14, 2026`` — long form for memo and 8-K prose."""
-    return d.strftime("%B %-d, %Y")
+    """``March 14, 2026`` — long form for memo and 8-K prose.
+
+    Built without glibc-only ``%-d`` so Windows/macOS demos render the
+    same date string as Linux.
+    """
+    return f"{d.strftime('%B')} {d.day}, {d.year}"
 
 
 def _format_severity_label(severity: str) -> str:
@@ -338,14 +343,17 @@ def _build_per_factor_rows(
     inputs for the other two). These are close-but-not-identical to the
     composite's MC-mean per-factor contribution; the table is
     illustrative, and the formal source remains the composite.
+
+    Quant rows follow ``applicable_quant_weights`` — structurally
+    inapplicable factors (no fine / no PII) are omitted and remaining
+    weights are the renormalized values the scorer actually used.
     """
     incident = inputs.incident
     ale = determination.fair_ale
 
     rows: list[FactorRow] = []
 
-    # Quant rows (in default.py iteration order, which is the canonical
-    # rubric order).
+    # Quant rows (applicable set only, renormalized weights).
     quant_scores: dict[str, float] = {
         "ale_vs_revenue": float(
             score_ale_vs_revenue(ale, incident.assessment_period_revenue_usd)
@@ -363,7 +371,8 @@ def _build_per_factor_rows(
             incident.business_interruption_days
         ),
     }
-    for name, weight in QUANT_WEIGHTS.items():
+    applicable = applicable_quant_weights(inputs)
+    for name, weight in applicable.items():
         score = quant_scores[name]
         contribution = score * weight
         reasoning = _quant_reasoning_blurb(
@@ -490,9 +499,11 @@ def build_render_context(
         business_interruption_str = f"{bi_days:g} days"
 
     # MC percentages (pre-formatted strings)
-    p_material_pct = f"{determination.p_material_mc:.1%}"
-    p_not_material_pct = f"{determination.p_not_material_mc:.1%}"
-    p_indeterminate_pct = f"{determination.p_indeterminate_mc:.1%}"
+    p_material_pct = format_probability_pct(determination.p_material_mc)
+    p_not_material_pct = format_probability_pct(determination.p_not_material_mc)
+    p_indeterminate_pct = format_probability_pct(
+        determination.p_indeterminate_mc
+    )
     p5, p95 = determination.composite_score_mc_p5_p95
 
     # Verdict phrasing

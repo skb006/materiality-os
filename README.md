@@ -73,7 +73,7 @@ Northbridge Industrial Holdings fixture used in the test suite.
 - **v1.0 (this release)**: law-firm-facing library + CLI, FAIR Monte
   Carlo engine, default.v1 rubric, four-file draft pack, single bundled
   Northbridge dossier.
-- **v1.1 (planned)**: partner-facing demo assets —
+- **v1.1 (partner demos — shipped under `demos/`)**:
   - `demos/01_walkthrough.ipynb` — 15-minute partner walkthrough using
     the Northbridge ransomware scenario.
   - `demos/02_three_scenarios.py` — same incident with three different
