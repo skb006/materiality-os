@@ -1,0 +1,11 @@
+{
+  "incident_file": "sonic_automotive_2024.json",
+  "expected_verdict": "material",
+  "actual_filing": "Form 8-K Item 8.01 filed June 21, 2024; escalated to Item 1.05 filed July 5, 2024 (accession 0001043509-24-000060); Item 1.05 amendment Aug 5, 2024 quantifying ~$0.64 Q2 diluted EPS adverse impact.",
+  "public_sources": [
+    "Sonic Automotive, Inc., Form 8-K (Item 1.05), filed July 5, 2024 \u2014 https://www.sec.gov/Archives/edgar/data/1043509/000104350924000060/sah-20240705.htm",
+    "Sonic Automotive, Inc., Form 8-K/A (Item 1.05), filed Aug 5, 2024 \u2014 Q2 EPS impact quantification.",
+    "Cherry Hill Advisory / industry trackers \u2014 CDK Global dealer 8-K cluster pattern."
+  ],
+  "rationale": "Ground truth is MATERIAL. Sonic is the clearest CDK-cluster issuer that escalated from Item 8.01 to Item 1.05 after concluding a material Q2 earnings impact, later quantified at ~$0.64/share. Tests vendor-driven operational materiality with no issuer PII exfiltration (customers_exposed=0) \u2014 a structural pattern the scorer must handle via BI/ALE factors."
+}

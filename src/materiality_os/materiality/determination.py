@@ -254,7 +254,9 @@ def score_materiality(
     incident = inputs.incident
 
     # --- Per-component arrays (cached for reuse in the sensitivity sweep) ---
-    quant_arrays = _build_quant_component_arrays(loss, n, inputs)
+    quant_arrays = _build_quant_component_arrays(
+        loss, n, inputs, fair_seed=fair_result.seed
+    )
     qual_scores = _build_qual_factor_scores(inputs.qualitative.factors)
 
     # Structurally-inapplicable quant factors (no fine modeled, no PII
@@ -350,11 +352,19 @@ def _build_quant_component_arrays(
     loss: np.ndarray,
     n: int,
     inputs: MaterialityInputs,
+    *,
+    fair_seed: int,
 ) -> dict[str, np.ndarray]:
     """Build the four per-iter quant-component arrays. Customer exposure
     and BI-days are constants per matter and broadcast to length n so the
     weighted sum has uniform array shapes; ALE-vs-revenue and regulatory
-    fines vary per iter."""
+    fines vary per iter.
+
+    Regulatory fines are sampled from a Generator seeded at ``fair_seed + 1``
+    so the fine limb is reproducible relative to the FAIR run without
+    sample-by-sample correlation, and without depending on process-unstable
+    ``hash()`` / ``PYTHONHASHSEED``.
+    """
     incident = inputs.incident
 
     # Denominator is the assessment-period revenue (default: one quarter),
@@ -364,14 +374,10 @@ def _build_quant_component_arrays(
         score_ale_vs_revenue(loss, incident.assessment_period_revenue_usd)
     )
 
-    # Regulatory fine: MC-propagated via PERT sampling. We seed off
-    # fair_result.seed + 1 to keep fines reproducible relative to the
-    # FAIR run without sample-by-sample correlation. Note: we don't have
-    # fair_result.seed here — caller of this helper passes the loss
-    # array; we sample our own RNG. For full determinism the orchestrator
-    # passes a fixed seed; here we derive one from the loss vector hash
-    # so two calls with identical inputs produce identical fines.
-    reg_rng = np.random.default_rng(_deterministic_seed_from_loss(loss))
+    # Regulatory fine: MC-propagated via PERT sampling. Seed off
+    # fair_seed + 1 to keep fines reproducible relative to the FAIR run
+    # without sample-by-sample correlation.
+    reg_rng = np.random.default_rng(fair_seed + 1)
     fine_samples = sample_pert(inputs.regulatory_exposure, n, reg_rng)
     s_reg = np.asarray(
         score_regulatory_fine(fine_samples, incident.net_income_usd)
@@ -391,17 +397,6 @@ def _build_quant_component_arrays(
         "customer_count_exposed": s_cust_arr,
         "business_interruption_days": s_bi_arr,
     }
-
-
-def _deterministic_seed_from_loss(loss: np.ndarray) -> int:
-    """Derive a uint32 seed from the FAIR loss array so the regulatory
-    PERT sampling is reproducible relative to the FAIR run without
-    requiring the orchestrator to pass the seed through."""
-    # First, last, and length together are sufficient to fingerprint the
-    # particular FAIR run for our reproducibility purposes; full hash
-    # would be more thorough but is overkill.
-    h = hash((float(loss[0]), float(loss[-1]), len(loss)))
-    return h & 0xFFFFFFFF
 
 
 def _build_qual_factor_scores(

@@ -30,6 +30,7 @@ from rich.table import Table
 
 from materiality_os.drafting import render_all
 from materiality_os.fair import FAIRInputs, simulate
+from materiality_os.formatting import format_probability_pct
 from materiality_os.materiality import MaterialityInputs, score_materiality
 
 logger = logging.getLogger("materiality_os.cli")
@@ -43,6 +44,10 @@ app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
 )
+
+
+class DossierLoadError(Exception):
+    """Counsel-facing load failure — printed as a single line, no traceback."""
 
 
 class IncidentDossier(BaseModel):
@@ -62,14 +67,12 @@ class IncidentDossier(BaseModel):
 def _load_dossier(path: Path) -> IncidentDossier:
     """Load and validate an incident dossier JSON file.
 
-    Errors are surfaced as ``typer.BadParameter`` so Typer prints a
-    single-line message with the offending flag and exits non-zero —
-    no stack trace in the happy-path error envelope.
+    Errors raise ``DossierLoadError`` so the CLI prints a single-line
+    message and exits non-zero — no stack trace, no Rich usage panel that
+    wraps mid-phrase.
     """
     if not path.exists():
-        raise typer.BadParameter(
-            f"incident file not found: {path}", param_hint="--incident"
-        )
+        raise DossierLoadError(f"incident file not found: {path}")
     raw = path.read_text()
     # Two-stage parse: json.loads first so a syntax error surfaces with
     # the exact line/column counsel can fix, then model_validate on the
@@ -79,20 +82,18 @@ def _load_dossier(path: Path) -> IncidentDossier:
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise typer.BadParameter(
+        raise DossierLoadError(
             f"{path} is not valid JSON: line {exc.lineno} col {exc.colno} — "
-            f"{exc.msg}",
-            param_hint="--incident",
+            f"{exc.msg}"
         ) from exc
     try:
         return IncidentDossier.model_validate(payload)
     except ValidationError as exc:
         first = exc.errors()[0]
-        raise typer.BadParameter(
+        raise DossierLoadError(
             f"{path} does not match IncidentDossier schema: "
             f"{exc.error_count()} validation error(s); first: "
-            f"{first['loc']} — {first['msg']}",
-            param_hint="--incident",
+            f"{first['loc']} — {first['msg']}"
         ) from exc
 
 
@@ -128,7 +129,7 @@ def _build_summary_table(
 
     table.add_row("Verdict", _format_verdict(verdict))
     table.add_row("Composite score", f"{composite:.3f}")
-    table.add_row("P(material) — MC", f"{p_material_mc:.1%}")
+    table.add_row("P(material) — MC", format_probability_pct(p_material_mc))
     table.add_row(
         "Composite 5/95 MC band",
         f"[{mc_band[0]:.3f}, {mc_band[1]:.3f}]",
@@ -203,7 +204,13 @@ def run(
     """Run the full pipeline on a single incident dossier."""
     console = Console()
 
-    dossier = _load_dossier(incident)
+    try:
+        dossier = _load_dossier(incident)
+    except DossierLoadError as exc:
+        # Plain one-line stderr — avoid Rich usage panels that wrap the
+        # schema phrase mid-token and hide it from greppable logs.
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
 
     fair_result = simulate(dossier.fair_inputs, seed=seed)
     determination = score_materiality(dossier.materiality_inputs, fair_result)

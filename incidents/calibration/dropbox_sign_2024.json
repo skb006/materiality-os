@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Dropbox, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination \u2014 Dropbox Sign Cybersecurity Incident, 2024-04-24"
+    },
+    "incident": {
+      "entity_name": "Dropbox, Inc.",
+      "ticker": "DBX",
+      "annual_revenue_usd": 2500000000.0,
+      "net_income_usd": 450000000.0,
+      "total_customer_count": 700000000,
+      "customers_exposed": 15000000,
+      "business_interruption_days": 0.0,
+      "incident_summary": "On 2024-04-24 Dropbox became aware of unauthorized access to the Dropbox Sign (HelloSign) production environment. Investigation found access to Sign user emails/usernames and, for subsets, phone numbers, hashed passwords, and auth tokens (API keys/OAuth/MFA). No evidence of access to agreement/template contents, payment info, or other Dropbox product environments. Form 8-K Item 1.05 filed ~May 1, 2024 while expressly stating the incident had not and was not reasonably likely to have a material impact on overall business operations or financial condition \u2014 an early-rule filing pattern Gerding later discouraged.",
+      "incident_date": "2024-04-24"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "moderate",
+          "evidence_notes": "Security-press coverage of Sign/HelloSign compromise; brand impact moderated by confinement to Sign product and prompt customer remediation (password resets, token rotation).",
+          "confidence": "high"
+        },
+        "customer_vendor_relationships": {
+          "severity": "moderate",
+          "evidence_notes": "All Sign users notified/remediated; API/OAuth rotation burden on customers; core Dropbox file storage unaffected.",
+          "confidence": "high"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "No disclosed loss of Sign content/IP; potential short-term e-sign competitive friction vs. DocuSign peers; Company stated no material ops/financial impact.",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "moderate",
+          "evidence_notes": "Regulatory notifications and user notices underway; litigation/regulatory scrutiny risk disclosed; no fine assessed at filing.",
+          "confidence": "medium"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 5000000.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On April 24, 2024, Dropbox, Inc. became aware of unauthorized access to the Dropbox Sign production environment. The threat actor accessed data related to all users of Dropbox Sign such as emails and usernames, and for subsets of users phone numbers, hashed passwords, and certain authentication information. There is no evidence the threat actor accessed the contents of users' accounts or payment information, and the incident appears limited to Dropbox Sign infrastructure. As of the date of this filing, the incident has not had, and we do not believe it is reasonably likely to have, a material impact on our overall business operations. We have not determined that the incident is reasonably likely to materially impact our financial condition or results of operations."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 5000000.0,
+      "most_likely": 15000000.0,
+      "max": 40000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Dropbox Sign April 2024. LEF=1. Primary loss IR/customer-remediation band; secondary 0; small regulatory PERT max $5M for notice-regime exposure without assessed fine."
+  }
+}

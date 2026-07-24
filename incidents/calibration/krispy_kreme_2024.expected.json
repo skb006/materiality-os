@@ -1,0 +1,11 @@
+{
+  "incident_file": "krispy_kreme_2024.json",
+  "expected_verdict": "material",
+  "actual_filing": "Form 8-K Item 1.05 filed Dec 11, 2024 (accession 0001857154-24-000123). FY2024 results (Feb 25, 2025) quantified ~$11M lost U.S. revenue, ~$3M remediation, ~$10M Adjusted EBITDA impact.",
+  "public_sources": [
+    "Krispy Kreme, Inc., Form 8-K (Item 1.05), filed Dec 11, 2024 \u2014 https://www.sec.gov/Archives/edgar/data/1857154/000185715424000123/dnut-20241211.htm",
+    "Krispy Kreme, Inc., FY2024 earnings release, Feb 25, 2025 \u2014 cyber incident quantified impacts.",
+    "TechCrunch, Dec 11, 2024 \u2014 coverage of online-order disruption disclosure."
+  ],
+  "rationale": "Ground truth is MATERIAL. The Company filed under Item 1.05 expressly stating the incident had and was reasonably likely to have a material impact on operations and results; later quantified ~$14M combined revenue/remediation hit (~0.8% of annual revenue, several points of a quarter's digital channel). Operational outage on a primary U.S. ordering channel for ~12 days supports materiality under both quantitative and qualitative Basic/Gerding factors despite no PII exfiltration."
+}

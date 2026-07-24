@@ -261,6 +261,26 @@ def test_memo_metadata_accepts_per_matter_overrides() -> None:
     assert md.re == "Materiality Determination — XYZ Incident"
 
 
+def test_memo_metadata_json_uses_from_alias() -> None:
+    """On-disk JSON uses ``from``; Python attribute remains ``from_``."""
+    md = MemoMetadata.model_validate(
+        {"to": "GC", "from": "Outside Counsel", "re": "RE"}
+    )
+    assert md.from_ == "Outside Counsel"
+    dumped = md.model_dump(by_alias=True)
+    assert "from" in dumped
+    assert "from_" not in dumped
+    assert dumped["from"] == "Outside Counsel"
+
+
+def test_memo_metadata_still_accepts_from_underscore_key() -> None:
+    """Legacy dossiers with ``from_`` continue to load via populate_by_name."""
+    md = MemoMetadata.model_validate(
+        {"to": "GC", "from_": "OC", "re": "RE"}
+    )
+    assert md.from_ == "OC"
+
+
 def test_memo_metadata_is_frozen() -> None:
     md = MemoMetadata()
     with pytest.raises(ValidationError):
