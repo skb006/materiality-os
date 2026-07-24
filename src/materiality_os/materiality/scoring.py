@@ -206,6 +206,43 @@ DEFAULT_RUBRIC_CONFIG: RubricConfig = RubricConfig()
 DEFAULT_QUAL_SUPPORT_FLOOR: QualSupportFloor = QualSupportFloor()
 
 
+class OpsSupportFloor(BaseModel):
+    """Operational independent-support floor (v1.5 factor-curve work).
+
+    Parallel to :class:`QualSupportFloor`, but for *zero-PII operational /
+    vendor-disruption* fact patterns where the public disclosure fact is
+    duration of business interruption rather than qualitative severity.
+
+    When ``customers_exposed == 0``, the applicable-quant renorm collapses
+    to ALE + BI. A co-equal blend with a modest qualitative subscore then
+    cannot reach the material cutpoint even when BI is multi-week and the
+    issuer filed Item 1.05 (Krispy Kreme, Sonic Automotive). The ops floor
+    encodes independent operational support:
+
+        if customers_exposed > 0: inert (0.0)
+        elif BI >= material_bi_days and Q >= material_q_min: material_floor
+        elif BI >= alt_bi_days and Q >= alt_q_min: material_floor
+        elif BI >= soft_bi_days: soft_floor   (clears not_material → INDET)
+        else: inert
+
+    Gates sit at 12 / 14 days so newpark (BI=10, GT not_material) stays
+    below the soft trigger. See ``docs/CALIBRATION_v1.5_FINDINGS.md``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    soft_bi_days: float = Field(default=12.0, ge=0.0)
+    soft_floor: float = Field(default=0.51, ge=0.0, le=1.0)
+    material_bi_days: float = Field(default=14.0, ge=0.0)
+    material_q_min: float = Field(default=0.50, ge=0.0, le=1.0)
+    alt_bi_days: float = Field(default=12.0, ge=0.0)
+    alt_q_min: float = Field(default=0.60, ge=0.0, le=1.0)
+    material_floor: float = Field(default=0.62, ge=0.0, le=1.0)
+
+
+DEFAULT_OPS_SUPPORT_FLOOR: OpsSupportFloor = OpsSupportFloor()
+
+
 def qualitative_support_floor(
     qual_subscore: float, cfg: QualSupportFloor = DEFAULT_QUAL_SUPPORT_FLOOR
 ) -> float:
@@ -217,6 +254,34 @@ def qualitative_support_floor(
     :class:`QualSupportFloor` for the full rationale and anchors.
     """
     return cfg.floor if qual_subscore >= cfg.trigger else 0.0
+
+
+def operational_support_floor(
+    *,
+    customers_exposed: int,
+    bi_days: float,
+    quant_subscore: float | np.ndarray,
+    cfg: OpsSupportFloor = DEFAULT_OPS_SUPPORT_FLOOR,
+) -> float | np.ndarray:
+    """Composite floor implied by zero-PII operational disruption.
+
+    Accepts a scalar or per-iteration quant subscore array. Returns 0.0
+    (inert) when customer PII was exposed — the ops floor is only for the
+    structurally no-PII pattern. See :class:`OpsSupportFloor`.
+    """
+    q = np.asarray(quant_subscore, dtype=float)
+    if customers_exposed != 0:
+        return float(0.0) if q.ndim == 0 else np.zeros_like(q)
+
+    mat = (
+        ((bi_days >= cfg.material_bi_days) & (q >= cfg.material_q_min))
+        | ((bi_days >= cfg.alt_bi_days) & (q >= cfg.alt_q_min))
+    )
+    soft = bi_days >= cfg.soft_bi_days
+    out = np.where(mat, cfg.material_floor, np.where(soft, cfg.soft_floor, 0.0))
+    if out.ndim == 0:
+        return float(out)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -236,13 +301,21 @@ _ALE_VS_REVENUE_BREAKPOINTS = np.array([0.000, 0.005, 0.010, 0.050, 0.100, 0.200
 _ALE_VS_REVENUE_SCORES =      np.array([0.000, 0.200, 0.400, 0.700, 0.850, 1.000])
 
 # Customer exposure -----------------------------------------------------------
-# Percent of customer base affected. Steeper than the financial ratios
-# because customer-relationship harm compounds: notification triggers, churn,
-# secondary regulatory exposure. A 25%-exposed incident is presumptively
-# material on customer-relationship grounds even when the loss number is
-# modest.
-_CUST_EXPOSURE_BREAKPOINTS = np.array([0.000, 0.005, 0.010, 0.050, 0.250, 0.500])
-_CUST_EXPOSURE_SCORES =      np.array([0.000, 0.250, 0.400, 0.600, 0.850, 1.000])
+# Percent of customer base affected. v1.0–v1.4 used a steep curve that
+# saturated at 50% exposure (score 1.0), which over-weighted headcount
+# fraction relative to operational/financial impact and locked the
+# caesars↔frontier order inversion (caesars 63% PII → INDET while GT is
+# not_material). v1.5 desaturates the upper band: PII fraction alone
+# cannot drive materiality to the ceiling — relationship and litigation
+# harm remain on the qualitative side (Gerding). Extended to 100% with a
+# soft ceiling of 0.70 so mega-fraction exposures stay high but no longer
+# dominate the quant subscore. See docs/CALIBRATION_v1.5_FINDINGS.md.
+_CUST_EXPOSURE_BREAKPOINTS = np.array(
+    [0.000, 0.005, 0.010, 0.050, 0.250, 0.500, 1.000]
+)
+_CUST_EXPOSURE_SCORES = np.array(
+    [0.000, 0.200, 0.350, 0.480, 0.600, 0.650, 0.700]
+)
 
 # Regulatory fine vs net income ----------------------------------------------
 # SAB 99's 5% anchor applied to fine exposure specifically, against net
@@ -268,10 +341,13 @@ def _interp(
     scores: np.ndarray,
 ) -> np.ndarray:
     """np.interp with explicit OOB behavior: negative inputs clamp to 0.0,
-    inputs above the last breakpoint clamp to 1.0. Always returns ndarray
-    for caller-side uniformity; cast to float at the boundary if needed."""
+    inputs above the last breakpoint clamp to the last score (saturation
+    at the curve's designed ceiling — not always 1.0; see customer-
+    exposure v1.5 desaturation). Always returns ndarray for caller-side
+    uniformity; cast to float at the boundary if needed."""
     clipped = np.maximum(np.asarray(x, dtype=float), 0.0)
-    return np.interp(clipped, breakpoints, scores, left=0.0, right=1.0)
+    right = float(scores[-1])
+    return np.interp(clipped, breakpoints, scores, left=0.0, right=right)
 
 
 def score_ale_vs_revenue(
@@ -306,7 +382,11 @@ def score_customer_exposure(
         )
     ratio = customers_exposed / total_customer_count
     return float(
-        _interp(ratio, _CUST_EXPOSURE_BREAKPOINTS, _CUST_EXPOSURE_SCORES)
+        _interp(
+            ratio,
+            _CUST_EXPOSURE_BREAKPOINTS,
+            _CUST_EXPOSURE_SCORES,
+        )
     )
 
 

@@ -1,0 +1,79 @@
+{
+  "materiality_inputs": {
+    "memo": {
+      "to": "[GC, Dick's Sporting Goods, Inc.]",
+      "from_": "[Outside Counsel]",
+      "re": "Materiality Determination \u2014 Cybersecurity Incident, 2024-08-21"
+    },
+    "incident": {
+      "entity_name": "Dick's Sporting Goods, Inc.",
+      "ticker": "DKS",
+      "annual_revenue_usd": 13400000000.0,
+      "net_income_usd": 1165000000.0,
+      "total_customer_count": 40000000,
+      "customers_exposed": 0,
+      "business_interruption_days": 0.0,
+      "incident_summary": "On 2024-08-21 Dick's discovered unauthorized third-party access to information systems including portions containing certain confidential information. The Company activated incident response, engaged external experts, and notified federal law enforcement. Form 8-K Item 8.01 filed Aug 28, 2024 stated no knowledge of business-operations disruption and that, based on then-known facts, the incident is not material; Company reserved the right to reassess under Item 1.05 if facts change. No subsequent Item 1.05 filed.",
+      "incident_date": "2024-08-21"
+    },
+    "qualitative": {
+      "factors": {
+        "reputation": {
+          "severity": "low",
+          "evidence_notes": "Limited retail-trade coverage relative to issuer size; disclosure framed as contained investigation with express not-material conclusion.",
+          "confidence": "medium"
+        },
+        "customer_vendor_relationships": {
+          "severity": "low",
+          "evidence_notes": "No disclosed customer-facing outage; no consumer notification campaign of record at filing; stores and e-commerce continued.",
+          "confidence": "medium"
+        },
+        "competitiveness": {
+          "severity": "low",
+          "evidence_notes": "No disclosed exfiltration of pricing or strategic data; no competitive displacement from outage (none reported).",
+          "confidence": "medium"
+        },
+        "litigation_regulatory": {
+          "severity": "low",
+          "evidence_notes": "Law enforcement notified; investigation ongoing at filing; no class action or fine disclosed in the 8-K window.",
+          "confidence": "low"
+        }
+      }
+    },
+    "regulatory_exposure": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "user_role": "law_firm",
+    "incident_disclosure_text": "On August 21, 2024, Dick's Sporting Goods, Inc. discovered unauthorized third-party access to its information systems, including portions of its systems containing certain confidential information. The Company has no knowledge that this incident has disrupted business operations. Based on the Company's current knowledge of the facts and circumstances related to this incident, the Company believes that this incident is not material. Should any of the relevant facts and circumstances substantively change, the Company will reassess materiality considerations in accordance with Item 1.05 of Form 8-K."
+  },
+  "fair_inputs": {
+    "threat_event_frequency": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "vulnerability": {
+      "min": 1.0,
+      "most_likely": 1.0,
+      "max": 1.0,
+      "confidence": 4.0
+    },
+    "primary_loss_magnitude": {
+      "min": 1000000.0,
+      "most_likely": 3000000.0,
+      "max": 10000000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_magnitude": {
+      "min": 0.0,
+      "most_likely": 0.0,
+      "max": 0.0,
+      "confidence": 4.0
+    },
+    "notes": "Dick's Aug 2024 Item 8.01 not-material. LEF=1. Primary loss is IR/forensics cost band only; no quantified business interruption."
+  }
+}

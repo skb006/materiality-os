@@ -51,54 +51,22 @@ GATING = True
 # the ordinal scale {not_material < indeterminate < material}. Conservative
 # under-fires are tolerated when listed below; aggressive over-fires never.
 #
-# Caesars is the SINGLE documented exception to the invariant — its
-# indeterminate result is one band MORE material than the not_material GT.
-# The corpus author flagged this as "defensible" (the conservative-error
-# direction for a disclosure-liability tool is to flag for investigation,
-# not to rubber-stamp issuer not-material posture); resolving it cleanly
-# requires factor-curve work (cust-exposure / qual blend interaction)
-# deferred to v1.3.
-#
-# v1.2 EXPANSION (18-case corpus). The corpus added 12 fixtures from the SEC
-# Item 1.05 first-18-months population. The v1.2 cutpoint retune (material
-# 0.57→0.60, not_material 0.25→0.50) achieved 12/18 raw match with no
-# false-MATERIAL outputs.
-#
-# v1.3 FACTOR-CURVE WORK (qualitative independent-support floor). v1.2's
-# remaining under-fires could not be fixed by any cutpoint move (the att_73m
-# at composite 0.43 and unh_feb at 0.32 INDET cases bracket newpark NMAT at
-# 0.48 — any nmat cutpoint that rescues newpark mis-classifies the INDET
-# cases). v1.3 instead changes the blend curve: a qualitative subscore in the
-# upper band (>= 0.60) floors the composite at the material cutpoint,
-# encoding Gerding 2024's holding that qualitative harm independently
-# supports materiality. This lifts cencora (qual 0.70) and att_snowflake
-# (qual 0.65) — both genuinely material — to a correct MATERIAL verdict
-# WITHOUT touching any not-material case (the most qualitatively-serious
-# not-material incident, microsoft, sits at 0.575, below the trigger). Raw
-# match 12/18 → 14/18, still zero false-MATERIAL. Each entry below allows
-# only verdicts AT OR BELOW the ground-truth ordinal band; the
-# test_borderline_safety guard in this file enforces that the allowed set
-# never exceeds GT.
-# v1.3 UPDATE. The qualitative independent-support floor (QualSupportFloor)
-# lifts the two genuinely-material under-fires whose qualitative subscore
-# reaches the upper band — cencora (0.70) and att_snowflake (0.65) — to a
-# correct MATERIAL verdict. They are no longer borderline and have been
-# REMOVED from this dict; the gate now requires them to match outright.
-# Raw match rose 12/18 → 14/18. The four entries below are the cases the
-# floor provably cannot reach (see docs/CALIBRATION_v1.3_FINDINGS.md):
-#   - frontier: composite 0.539 sits just BELOW caesars (0.541); any lift
-#     making frontier material makes caesars a false-MATERIAL, so it is
-#     blocked by the same order-inversion as caesars itself.
-#   - att_73m / unh_feb: low qualitative subscore (0.588 / 0.200) — below
-#     the floor's upper-band trigger — so the floor does not (and should
-#     not) fire; their indeterminate ground truth is quant/availability-of-
-#     information driven, not qualitative-strength driven.
-#   - caesars: the standing documented exception (below).
+# v1.5 FACTOR-CURVE WORK (customer-exposure desaturation + ops independent-
+# support floor). Desaturating the customer-exposure ceiling (100% → 0.70)
+# fixed caesars (NMAT match; removed from this dict). The ops floor lifts
+# zero-PII multi-week BI Item 1.05 cases (krispy_kreme, sonic_automotive) and
+# soft-floors autonation to INDET. Raw match 17/24 → 21/24, still zero
+# false-MATERIAL. Cutpoints UNCHANGED (material 0.60, not_material 0.50).
+# Three residual conservative under-fires remain (see docs/
+# CALIBRATION_v1.5_FINDINGS.md):
+#   - frontier: still blocked by proximity to the (now-matching) caesars
+#     band — any lift that makes frontier material risks caesars regressing.
+#   - att_73m / unh_feb: low qualitative subscore; their INDET GT is
+#     quant/availability-of-information driven, not qualitative- or ops-
+#     strength driven.
 KNOWN_BORDERLINE: dict[str, set[str]] = {
-    # Documented exception to the no-false-MATERIAL invariant; see header.
-    "caesars_2023": {"not_material", "indeterminate_pending_investigation"},
-    # Conservative under-fires the floor cannot reach — verdicts strictly
-    # AT OR BELOW GT (enforced by test_borderline_safety).
+    # Conservative under-fires — verdicts strictly AT OR BELOW GT
+    # (enforced by test_borderline_safety).
     "att_73m_2024": {"not_material", "indeterminate_pending_investigation"},
     "frontier_2024": {"indeterminate_pending_investigation"},
     "unitedhealth_2024_feb": {"not_material", "indeterminate_pending_investigation"},

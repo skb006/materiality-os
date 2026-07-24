@@ -90,6 +90,35 @@ def test_score_materiality_is_deterministic(
     assert d1.composite_score_mc_p5_p95 == d2.composite_score_mc_p5_p95
 
 
+def test_regulatory_limb_is_deterministic_under_fair_seed(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    """Regulatory PERT sampling must follow fair_seed + 1, not process
+    hash() — identical FAIR seed ⇒ bit-identical regulatory score arrays."""
+    from materiality_os.materiality.determination import (
+        _build_quant_component_arrays,
+    )
+
+    loss = scenario_a_fair_result.samples
+    n = scenario_a_fair_result.n_iterations
+    seed = scenario_a_fair_result.seed
+    a = _build_quant_component_arrays(
+        loss, n, scenario_a_inputs, fair_seed=seed
+    )
+    b = _build_quant_component_arrays(
+        loss, n, scenario_a_inputs, fair_seed=seed
+    )
+    assert (a["regulatory_fine_exposure"] == b["regulatory_fine_exposure"]).all()
+    # A different seed must change the regulatory limb (otherwise the seed
+    # is not threaded through).
+    c = _build_quant_component_arrays(
+        loss, n, scenario_a_inputs, fair_seed=seed + 99
+    )
+    assert not (
+        a["regulatory_fine_exposure"] == c["regulatory_fine_exposure"]
+    ).all()
+
+
 # --- Scenario verdict bands -----------------------------------------------
 def test_scenario_a_verdict_is_material(
     scenario_a_inputs, scenario_a_fair_result
@@ -306,5 +335,29 @@ def test_floor_below_material_cutpoint_is_rejected(
             scenario_a_fair_result,
             qual_support_floor=QualSupportFloor(
                 floor=DEFAULT_THRESHOLDS.material - 0.05
+            ),
+        )
+
+
+def test_ops_floor_lifts_zero_pii_ops_material_case() -> None:
+    """Krispy Kreme: zero-PII multi-week BI Item 1.05. Ops floor must
+    carry it to MATERIAL and flag itself as binding."""
+    det = _load_corpus_determination("krispy_kreme_2024")
+    assert det.score.ops_support_floor_applied is True
+    assert det.verdict == "material"
+    assert det.score.composite == pytest.approx(0.62, abs=1e-9)
+
+
+def test_ops_floor_material_floor_below_cutpoint_rejected(
+    scenario_a_inputs, scenario_a_fair_result
+) -> None:
+    from materiality_os.materiality import OpsSupportFloor
+
+    with pytest.raises(ValueError, match="ops_support_floor.material_floor"):
+        score_materiality(
+            scenario_a_inputs,
+            scenario_a_fair_result,
+            ops_support_floor=OpsSupportFloor(
+                material_floor=DEFAULT_THRESHOLDS.material - 0.05
             ),
         )

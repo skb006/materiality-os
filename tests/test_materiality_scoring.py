@@ -6,16 +6,19 @@ import pytest
 from pydantic import ValidationError
 
 from materiality_os.materiality import (
+    DEFAULT_OPS_SUPPORT_FLOOR,
     DEFAULT_QUAL_SUPPORT_FLOOR,
     DEFAULT_RUBRIC_CONFIG,
     DEFAULT_THRESHOLDS,
     QUAL_WEIGHTS,
     QUANT_WEIGHTS,
     RUBRIC_NAME,
+    OpsSupportFloor,
     QualSupportFloor,
     RubricConfig,
     SEVERITY_SCORES,
     Thresholds,
+    operational_support_floor,
     qualitative_support_floor,
     score_ale_vs_revenue,
     score_business_interruption_days,
@@ -103,10 +106,10 @@ def test_quant_weights_exact_values() -> None:
     """The four canonical sub-weights, in case anyone tunes them and
     forgets to update the legal-exhibit docstring in default.py."""
     assert dict(QUANT_WEIGHTS) == {
-        "ale_vs_revenue": 0.40,
+        "ale_vs_revenue": 0.37,
         "regulatory_fine_exposure": 0.25,
-        "customer_count_exposed": 0.20,
-        "business_interruption_days": 0.15,
+        "customer_count_exposed": 0.16,
+        "business_interruption_days": 0.22,
     }
 
 
@@ -180,7 +183,17 @@ def test_score_customer_exposure_monotonic_on_grid() -> None:
 
 
 def test_score_customer_exposure_full_exposure_saturates() -> None:
-    assert score_customer_exposure(10_000, 10_000) == pytest.approx(1.0)
+    """v1.5 soft ceiling: 100% exposure scores 0.70, not 1.0."""
+    assert score_customer_exposure(10_000, 10_000) == pytest.approx(0.70)
+
+
+def test_score_customer_exposure_v15_breakpoints() -> None:
+    total = 10_000
+    assert score_customer_exposure(50, total) == pytest.approx(0.20)  # 0.5%
+    assert score_customer_exposure(100, total) == pytest.approx(0.35)  # 1%
+    assert score_customer_exposure(500, total) == pytest.approx(0.48)  # 5%
+    assert score_customer_exposure(2_500, total) == pytest.approx(0.60)  # 25%
+    assert score_customer_exposure(5_000, total) == pytest.approx(0.65)  # 50%
 
 
 def test_score_customer_exposure_zero_exposure_is_zero() -> None:
@@ -266,3 +279,74 @@ def test_default_constants_match_components() -> None:
     # v1.3 floor defaults.
     assert DEFAULT_QUAL_SUPPORT_FLOOR.trigger == 0.60
     assert DEFAULT_QUAL_SUPPORT_FLOOR.floor == 0.62
+    # v1.5 ops floor defaults.
+    assert DEFAULT_OPS_SUPPORT_FLOOR.soft_bi_days == 12.0
+    assert DEFAULT_OPS_SUPPORT_FLOOR.soft_floor == 0.51
+    assert DEFAULT_OPS_SUPPORT_FLOOR.material_bi_days == 14.0
+    assert DEFAULT_OPS_SUPPORT_FLOOR.material_floor == 0.62
+    assert DEFAULT_OPS_SUPPORT_FLOOR.material_floor >= DEFAULT_THRESHOLDS.material
+
+
+# --- Operational independent-support floor (v1.5) -------------------------
+def test_ops_support_floor_defaults() -> None:
+    cfg = OpsSupportFloor()
+    assert cfg.soft_floor == 0.51
+    assert cfg.material_floor == 0.62
+    assert DEFAULT_OPS_SUPPORT_FLOOR == cfg
+
+
+def test_ops_support_floor_is_frozen() -> None:
+    with pytest.raises(ValidationError):
+        OpsSupportFloor().soft_floor = 0.9  # type: ignore[misc]
+
+
+def test_operational_support_floor_inert_when_customers_exposed() -> None:
+    assert (
+        operational_support_floor(
+            customers_exposed=1,
+            bi_days=30.0,
+            quant_subscore=0.9,
+        )
+        == 0.0
+    )
+
+
+def test_operational_support_floor_soft_and_material_bands() -> None:
+    cfg = OpsSupportFloor()
+    # Below soft BI gate: inert.
+    assert (
+        operational_support_floor(
+            customers_exposed=0, bi_days=11.0, quant_subscore=0.9, cfg=cfg
+        )
+        == 0.0
+    )
+    # Soft band: BI>=12, Q below material thresholds.
+    assert (
+        operational_support_floor(
+            customers_exposed=0, bi_days=12.0, quant_subscore=0.40, cfg=cfg
+        )
+        == cfg.soft_floor
+    )
+    # Material via BI>=14 & Q>=0.50.
+    assert (
+        operational_support_floor(
+            customers_exposed=0, bi_days=14.0, quant_subscore=0.50, cfg=cfg
+        )
+        == cfg.material_floor
+    )
+    # Material via alt: BI>=12 & Q>=0.60.
+    assert (
+        operational_support_floor(
+            customers_exposed=0, bi_days=12.0, quant_subscore=0.60, cfg=cfg
+        )
+        == cfg.material_floor
+    )
+
+
+def test_operational_support_floor_vectorized() -> None:
+    q = np.array([0.40, 0.55, 0.65])
+    out = operational_support_floor(
+        customers_exposed=0, bi_days=14.0, quant_subscore=q
+    )
+    assert isinstance(out, np.ndarray)
+    assert out.tolist() == pytest.approx([0.51, 0.62, 0.62])

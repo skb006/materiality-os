@@ -1,0 +1,11 @@
+{
+  "incident_file": "autonation_2024.json",
+  "expected_verdict": "indeterminate_pending_investigation",
+  "actual_filing": "Form 8-K Item 8.01 filed June 24, 2024 (CDK Global dealer cluster). No subsequent Item 1.05 identified \u2014 materiality left undetermined on the public record, contrasting Sonic Automotive's later 1.05 escalation.",
+  "public_sources": [
+    "Industry 8-K trackers summarizing June 24, 2024 CDK dealer Item 8.01 cluster (AutoNation, Lithia, Group 1, etc.).",
+    "CyberScoop / SC Media analysis of CDK disclosure disparities (Brookfield non-filing vs. dealer filings).",
+    "Contrast: Sonic Automotive Item 1.05 July 5, 2024 escalation from the same vendor incident."
+  ],
+  "rationale": "Ground truth is INDETERMINATE. Same vendor incident as Sonic, but AutoNation stayed on Item 8.01 without a public materiality determination. Captures the Gerding 8.01-while-investigating posture and pairs with sonic_automotive_2024 to test evolving-determination differentiation on peer facts."
+}

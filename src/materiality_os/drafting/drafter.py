@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
@@ -22,8 +23,9 @@ _TEMPLATE_PACKAGE: str = "materiality_os.drafting"
 _TEMPLATE_DIR: str = "templates"
 
 
+@lru_cache(maxsize=1)
 def _env() -> Environment:
-    """Construct the Jinja2 environment.
+    """Construct (and cache) the Jinja2 environment.
 
     StrictUndefined turns any unknown-field access into an immediate
     UndefinedError — this is the mechanism that enforces the locked
@@ -35,6 +37,9 @@ def _env() -> Environment:
     autoescape is False because the output is markdown (not HTML); HTML
     escaping would mangle the dollar figures and macro-rendered tables.
     trim_blocks + lstrip_blocks keep markdown whitespace clean.
+
+    The environment is cached so batch / demo runs do not rebuild the
+    loader and re-parse templates for every file.
     """
     return Environment(
         loader=PackageLoader(_TEMPLATE_PACKAGE, _TEMPLATE_DIR),

@@ -99,3 +99,21 @@ att_73m + unh_feb (qual below trigger; their INDET is quant/info-driven, not
 qual -- the only catching threshold ~0.585 is an overfit, deliberately not
 chased), and caesars (standing documented exception). See
 docs/CALIBRATION_v1.3_FINDINGS.md.
+
+## v1.5 calibration — SHIPPED (cust desat + ops independent-support floor)
+
+v1.5 again changes factor curves / floors, not cutpoints (material 0.60,
+not_material 0.50 unchanged). Two levers:
+
+1. **Customer-exposure desaturation** — soft ceiling 0.70 at 100% exposure
+   (was 1.0 by 50%). Fixes the caesars↔frontier order inversion enough that
+   caesars lands NMAT (~0.49) and is REMOVED from KNOWN_BORDERLINE.
+2. **Ops independent-support floor** — for `customers_exposed == 0`, BI≥12
+   soft-floors composite to 0.51 (INDET); (BI≥14 & Q≥0.50) or (BI≥12 &
+   Q≥0.60) floors to 0.62 (MAT). Modest BI reweight 0.15→0.22 (ale
+   0.40→0.37, cust 0.20→0.16). Rescues krispy_kreme + sonic_automotive to
+   MAT and autonation to INDET.
+
+Corpus **17/24 → 21/24**, still **zero false-MATERIAL**. Residuals in
+KNOWN_BORDERLINE: frontier, att_73m, unitedhealth_2024_feb. See
+docs/CALIBRATION_v1.5_FINDINGS.md.

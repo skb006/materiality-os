@@ -32,7 +32,9 @@ def run_one(path: Path) -> dict:
     fair = simulate(dossier.fair_inputs, seed=SEED)
     det = score_materiality(mi, fair)
 
-    qa = _build_quant_component_arrays(fair.samples, fair.n_iterations, mi)
+    qa = _build_quant_component_arrays(
+        fair.samples, fair.n_iterations, mi, fair_seed=fair.seed
+    )
     aw = applicable_quant_weights(mi)
     quant_comp = {k: float(v.mean()) for k, v in qa.items()}
     qs = _build_qual_factor_scores(mi.qualitative.factors)

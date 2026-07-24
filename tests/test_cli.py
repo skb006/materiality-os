@@ -149,11 +149,13 @@ def test_cli_seed_flag_changes_mc_numbers(
     ctx2 = json.loads(
         (override_dir / "NBR-2026-03-14" / "render_context.json").read_text()
     )
-    # The composite 5/95 band string is the cheapest stable per-MC-run
-    # signature; identical seeds would produce identical strings.
-    assert ctx1["composite_p5_str"] != ctx2["composite_p5_str"] or (
-        ctx1["composite_p95_str"] != ctx2["composite_p95_str"]
-    ), "seed override produced identical MC band — seed not threaded"
+    # ALE is FAIR-seed-driven and remains seed-sensitive even when the
+    # composite MC band collapses under high constant-weight factors (cust /
+    # BI). Compare exact ALE strings so the assertion still proves --seed
+    # is threaded through the pipeline.
+    assert ctx1["ale_exact"] != ctx2["ale_exact"], (
+        "seed override produced identical ALE — seed not threaded"
+    )
 
 
 def test_cli_output_dir_override(
